@@ -1,6 +1,9 @@
 name: Render Shayari Reel
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 jobs:
   render:
     runs-on: ubuntu-latest
