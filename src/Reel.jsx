@@ -18,8 +18,7 @@ const LINES = [
 "या तो तुम हो, या फिर कोई नहीं",
 "ओ मेरी बात भी सुन लो ना"
 ];
-const DUR=[3.7,4.1,3.8,3.5,3.8,3.8,3.8,3.8,3.6,3.8,3.7,3.8,3.7,3.8,3.8];
-const START=DUR.reduce((a,v,i)=>(a.push((a[i-1]||0)+ (i?DUR[i-1]:0)),a),[]);
+const TIMES=[[0,6.82],[7.46,12.68],[23.94,26.2],[26.2,28.3],[28.3,30.4],[30.4,32.5],[32.5,34.6],[34.6,36.64],[36.64,39.4],[39.4,42.1],[42.1,45.2],[45.2,48.2],[48.2,51],[51,54],[54,58.7]];
 const PALETTES=[
 ["#101a35","#4b4268","#d68b83"],["#111a38","#61506f","#f1b48a"],
 ["#17263b","#536b57","#d4a06e"],["#25203e","#814b63","#e9a16f"],
@@ -85,17 +84,21 @@ const PaperWorld=({scene,f})=>{
 };
 export const ShayariReel=()=>{
  const f=useCurrentFrame();
- const idx=Math.min(LINES.length-1,START.findIndex((s,i)=>f/30<s+DUR[i])<0?LINES.length-1:START.findIndex((s,i)=>f/30<s+DUR[i]));
- const local=f/30-START[idx], dur=DUR[idx];
- const fade=Math.min(ease(local,0,.45),1-ease(local,dur-.45,dur));
- const zoom=1+interpolate(local,[0,dur],[0,.025],clamp);
+ const sec=f/30;
+ const found=TIMES.findIndex(([a,b])=>sec>=a&&sec<b);
+ const idx=found<0?(sec<23.94?1:7):found;
+ const active=found>=0;
+ const [a,b]=TIMES[idx];
+ const local=sec-a, dur=b-a;
+ const fade=active?Math.min(ease(local,0,.4),1-ease(local,dur-.4,dur)):0;
+ const zoom=1+interpolate(Math.max(0,Math.min(local,dur)),[0,dur],[0,.025],clamp);
  return <AbsoluteFill style={{background:"#11182f",overflow:"hidden"}}>
   <Audio src={staticFile("song.mp3")} volume={1}/>
   <AbsoluteFill style={{transform:`scale(${zoom})`}}><PaperWorld scene={idx} f={f}/></AbsoluteFill>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(13,18,38,.04),rgba(13,18,38,.05) 55%,rgba(13,18,38,.45))"}}/>
   <AbsoluteFill style={{justifyContent:"flex-end",alignItems:"center",padding:"0 150px 86px",boxSizing:"border-box"}}>
-   <div style={{opacity:fade,transform:`translateY(${interpolate(local,[0,.5],[26,0],clamp)}px)`,maxWidth:1580,padding:"24px 52px 27px",borderRadius:20,background:"linear-gradient(120deg,rgba(22,25,48,.9),rgba(62,39,59,.88))",border:"3px solid rgba(242,207,153,.9)",boxShadow:"0 18px 42px rgba(8,10,26,.42)"}}>
-    <div style={{fontFamily:"Noto Serif Devanagari, serif",fontSize:48,fontWeight:700,lineHeight:1.42,textAlign:"center",color:"#fff0ce",textShadow:"0 3px 9px #211a31",letterSpacing:".2px"}}>{LINES[idx]}</div>
+   <div style={{opacity:fade,transform:`translateY(${interpolate(Math.max(0,Math.min(local,.5)),[0,.5],[26,0],clamp)}px)`,maxWidth:1580,padding:"24px 52px 27px",borderRadius:20,background:"linear-gradient(120deg,rgba(22,25,48,.9),rgba(62,39,59,.88))",border:"3px solid rgba(242,207,153,.9)",boxShadow:"0 18px 42px rgba(8,10,26,.42)"}}>
+    {active&&<div style={{fontFamily:"Noto Serif Devanagari, serif",fontSize:48,fontWeight:700,lineHeight:1.42,textAlign:"center",color:"#fff0ce",textShadow:"0 3px 9px #211a31",letterSpacing:".2px"}}>{LINES[idx]}</div>}
    </div>
   </AbsoluteFill>
   <div style={{position:"absolute",top:48,left:72,color:"#f4dfb8",fontSize:20,letterSpacing:8,opacity:.8}}>अल्फ़ाज़ • एहसास • इश्क़</div>
