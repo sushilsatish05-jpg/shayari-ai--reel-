@@ -1,8 +1,25 @@
 import React from "react";
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame, interpolate, Easing} from "remotion";
 
-// Fifteen lyric beats; the instrumental bridge (12.68–23.94s) carries the
-// same paper-world forward rather than introducing an unrelated cut.
+// Fifteen separate lyric scenes, aligned to the selected original-audio segment
+// (source offset 70.9s). The instrumental bridge is its own continuous scene.
+const LYRICS = [
+ "Akhiyan de samnay tu baitha rawein der tak",
+ "Vekhaan tennu raat saari, charhdi saveer tak",
+ "Baaghan vicho main te toray tere layi gulaab ve",
+ "Main te bas kehnda rehnda, aap janab ve",
+ "Tu te taareyaan ton vi sohna ay",
+ "Tere varga koi na hona ay",
+ "Tu te taareyaan ton vi sohna ay",
+ "Tere varga koi na hona ay",
+ "Jinna aunda si mainu pyar karna ji",
+ "Main te tere naal kar lеya ay",
+ "Main tay chum lawan, ohna rawaan nu",
+ "Jithon ik vaari kaddi langheya tu",
+ "Gallan do hi nay, hor koi vi nai",
+ "Ya tay tu hi ay, ya tay koi nai",
+ "O meri vi gall tu sun lay na"
+];
 const BEATS = [
   [0,6.82],[7.46,12.68],[23.94,26.2],[26.2,28.3],[28.3,30.4],
   [30.4,32.5],[32.5,34.6],[34.6,36.64],[36.64,39.4],[39.4,42.1],
@@ -16,7 +33,8 @@ const PALETTES = [
  ["#10213b","#315c68","#cfa16e"],["#1a1837","#573b60","#ce7886"],
  ["#101b35","#35546a","#d29c76"],["#111831","#3f3c65","#c77c91"],
  ["#17162f","#57374f","#d88b7e"],["#111a35","#394e69","#d8a77b"],
- ["#10152e","#403456","#d58a8a"]
+ ["#10152e","#403456","#d58a8a"],
+ ["#101a34","#51405a","#d9a16f"]
 ];
 const C = {extrapolateLeft:"clamp",extrapolateRight:"clamp"};
 const smooth=(f,a,b)=>Easing.inOut(Easing.cubic)(interpolate(f,[a,b],[0,1],C));
@@ -147,7 +165,7 @@ function PaperWorld({beat,f}) {
  const p=PALETTES[beat], t=f/30;
  const drift=Math.sin(t*.35)*26, wind=Math.sin(t*1.1);
  const isNight=beat<2||beat>=8;
- const moonX=beat<2?770:beat<8?820:beat<12?350:800;
+ const moonX=beat<2?770:beat<8?820:beat<12?350:beat===15?270:800;
  const sceneGlow=interpolate(Math.sin(t*.7),[-1,1],[.12,.24]);
  return <svg viewBox="0 0 1080 1920" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
   <defs>
@@ -173,6 +191,16 @@ function PaperWorld({beat,f}) {
   {beat===12&&<g><circle cx="540" cy="1000" r="225" fill="#2d2a45" stroke="#d5a18e" strokeWidth="24"/><circle cx="540" cy="1000" r="185" fill="none" stroke="#edc99e" strokeWidth="9" strokeDasharray="6 18"/><path d="M540 1000 L540 865 M540 1000 L650 1045" stroke="#f5d5a4" strokeWidth="13" strokeLinecap="round"/><circle cx="540" cy="1000" r="17" fill="#f5d5a4"/></g>}
   {beat===13&&<g><path d="M140 1160 Q540 800 940 1160" fill="none" stroke="#e4c49d" strokeWidth="25"/><path d="M270 1150 Q540 920 810 1150" fill="none" stroke="#e4c49d" strokeWidth="10"/><PaperFlower x={540} y={1020} s={1.25}/></g>}
   {beat===14&&<g><path d="M180 1260 L180 850 Q180 700 540 700 Q900 700 900 850 L900 1260" fill="#28263f" stroke="#d7aa90" strokeWidth="24"/><path d="M255 1240 V870 Q255 780 540 780 Q825 780 825 870 V1240" fill="#f0cda0" opacity=".18" stroke="#f1d3a6" strokeWidth="10"/><Moon x={540} y={540} r={115}/></g>}
+  {beat===15&&<g>
+    <circle cx="845" cy="470" r="178" fill="#f4c98f" opacity=".26"/>
+    <circle cx="845" cy="470" r="112" fill="#f5d6a1" stroke="#a77b7b" strokeWidth="10"/>
+    <path d="M0 1020 Q260 820 540 1010 T1080 960 V1920 H0Z" fill="#6f655e" stroke="#4a4a4b" strokeWidth="16"/>
+    <path d="M0 1190 Q260 1010 540 1180 T1080 1130 V1920 H0Z" fill="#65745e" stroke="#3c554b" strokeWidth="16"/>
+    <path d="M300 1920 Q445 1510 540 1440 Q650 1510 790 1920Z" fill="#b79a83" stroke="#756b6d" strokeWidth="15"/>
+    <path d="M250 1720 Q420 1440 540 1390 Q660 1440 830 1720" fill="none" stroke="#e5c49a" strokeWidth="10" strokeDasharray="12 16"/>
+    <g opacity=".7"><Moon x={270} y={385} r={88}/></g>
+    {Array.from({length:9},(_,i)=><PaperFlower key={i} x={80+i*115} y={1300+(i%3)*95} s={.42} color={i%2?"#d68b99":"#e6ad9c"}/>)}
+  </g>}
   <path d={`M0 1330 Q260 ${1160+drift} 540 1330 T1080 1290 V1920 H0Z`} fill="#65775e" stroke="#3e584c" strokeWidth="17"/>
   <path d="M0 1510 Q250 1340 540 1510 T1080 1470 V1920 H0Z" fill="url(#earth)" stroke="#263e42" strokeWidth="17"/>
   {Array.from({length:12},(_,i)=><g key={i} transform={`translate(${((i*143-f*1.15)%1300+1300)%1300-100} ${1080+(i%4)*85})`} filter="url(#paperShadow)"><path d="M0 350 L-7 0" stroke="#493a36" strokeWidth="22"/>{Array.from({length:5},(_,j)=><path key={j} d={`M0 ${j*20} q-62 -64 -82 -9 q42 42 82 9 M0 ${j*20} q62 -64 82 -9 q-42 42 -82 9`} fill={j%2?"#71875f":"#89936a"} stroke="#4b634e" strokeWidth="6"/>)}</g>)}
@@ -188,7 +216,7 @@ function PaperWorld({beat,f}) {
   {beat===10&&<g>{Array.from({length:6},(_,i)=><path key={i} d={`M${100+i*170} 1540 q35 -45 70 0`} fill="none" stroke="#e8c9a6" strokeWidth="9" strokeLinecap="round"/>)}</g>}
   {beat===11&&<g><path d="M150 1530 Q540 1390 930 1530" fill="none" stroke="#f3d3a5" strokeWidth="8" strokeDasharray="8 12"/><PaperFlower x={540} y={1470} s={.52}/></g>}
   {beat===12&&<g><path d="M540 800 L540 1000 L690 1080" fill="none" stroke="#f2d5a4" strokeWidth="9" strokeLinecap="round"/></g>}
-  <g transform="translate(0 0)"><Boy f={f} beat={beat}/>{beat!==2&&beat!==3&&beat!==7&&<Girl f={f} beat={beat}/>}</g>
+  <g transform="translate(0 0)"><Boy f={f} beat={beat}/>{beat!==2&&<Girl f={f} beat={beat}/>}</g>
   {beat===0&&<g opacity=".9"><PaperFlower x={895} y={660} s={.45}/><Bird x={230+drift} y={590} s={.5}/></g>}
   {beat===14&&<path d="M420 1420 Q540 1320 670 1420" fill="none" stroke="#f1d5a6" strokeWidth="9" strokeLinecap="round"/>}
  </svg>;
@@ -196,8 +224,8 @@ function PaperWorld({beat,f}) {
 export const ShayariReel=()=>{
  const f=useCurrentFrame(), sec=f/30;
  const found=BEATS.findIndex(([a,b])=>sec>=a&&sec<b);
- const beat=found<0?(sec<23.94?1:14):found;
- const [a,b]=BEATS[beat], local=clamp(sec-a,0,b-a);
+ const beat=found<0?(sec<23.94?15:14):found;
+ const [a,b]=BEATS[beat] || [12.68,23.94], local=clamp(sec-a,0,b-a);
  const entering=smooth(f,a*30,(a+.55)*30);
  const leaving=1-smooth(f,(b-.38)*30,b*30);
  const fade=found<0?1:Math.min(entering,leaving);
