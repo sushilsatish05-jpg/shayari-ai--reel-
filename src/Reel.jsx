@@ -16,34 +16,34 @@ const paper="#f7e8c9", ink="#17182d", gold="#f6c95a";
 const Leaf=({x,y,s=1,r=0,color="#d4b94f",f=0})=><g transform={`translate(${x+Math.sin((f+x)/19)*5} ${y+Math.cos((f+y)/22)*4}) rotate(${r+Math.sin(f/20)*5}) scale(${s})`} filter="url(#shadow)"><path d="M0 0 C-28 -22 -24 -55 0 -68 C24 -55 28 -22 0 0Z" fill={color} stroke="#7e713e" strokeWidth="2"/></g>;
 const Bird=({x,y,f=0})=><g transform={`translate(${x+Math.sin(f/15)*9} ${y+Math.cos(f/18)*5})`} fill="none" stroke="#fff0d7" strokeWidth="7" strokeLinecap="round"><path d="M-28 5 Q-8 -22 8 4 Q22 -18 42 -2"/></g>;
 const Boy=({f,scene})=>{
- const walk=Math.sin(f/7)*18, lift=Math.max(0,Math.sin(f/7))*10;
- const arm=scene===2? -24:scene===3? 12:scene===4? -10:0;
- return <g transform="translate(540 1500) scale(1.18) translate(0 -390)">
-  <ellipse cx="8" cy="405" rx="108" ry="17" fill="#17182d" opacity=".32"/>
-  <g transform="translate(0 0)">
-   <path d="M-54 65 Q-130 120 -115 260 L-76 284 L-25 155Z" fill="#272338" stroke="#101326" strokeWidth="8"/>
-   <path d="M-72 98 Q-125 205 -125 270 Q-119 290 -94 281 L-42 181" fill="#383047" stroke="#18182a" strokeWidth="7"/>
-   <path d={`M-28 240 L${-58+walk*.55} ${340-lift} L${-10+walk*.7} ${350-lift} L38 255Z`} fill="#262437" stroke="#141628" strokeWidth="8"/>
-   <path d={`M38 245 L${50-walk*.55} ${345-Math.max(0,-Math.sin(f/7))*10} L${100-walk*.7} ${348-Math.max(0,-Math.sin(f/7))*10} L94 245Z`} fill="#252437" stroke="#141628" strokeWidth="8"/>
-   <path d={`M${-60+walk*.55} ${340+Math.max(0,walk*.35)} L${-80+walk*.55} ${370-lift} Q${-42+walk*.55} ${392-lift} ${5+walk*.55} ${375-lift} L${walk*.55} ${350-lift}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
-   <path d={`M${48-walk*.55} ${345+Math.max(0,-walk*.35)} L${37-walk*.55} ${375-Math.max(0,-Math.sin(f/7))*10} Q${85-walk*.55} ${397-Math.max(0,-Math.sin(f/7))*10} ${126-walk*.55} ${370-Math.max(0,-Math.sin(f/7))*10} L${102-walk*.55} ${350-Math.max(0,-Math.sin(f/7))*10}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
-   <path d="M-72 54 Q-115 65 -125 120 L-96 190 Q-28 210 48 180 L72 78 Q22 30 -72 54Z" fill="#f3e5ce" stroke="#a9957d" strokeWidth="8"/>
-   <path d="M-64 70 Q-42 118 -30 165 L-82 171 Q-110 120 -95 91Z" fill="#e5d3b8"/>
-   <path d={`M-78 104 Q-116 ${150+arm} -93 ${198+arm} L-62 ${194+arm} L-45 145`} fill="none" stroke="#e9d8bf" strokeWidth="24" strokeLinecap="round"/>
-   <path d={`M48 104 Q82 ${145-arm} 56 ${190-arm} L32 ${187-arm}`} fill="none" stroke="#e9d8bf" strokeWidth="24" strokeLinecap="round"/>
-   <path d="M-70 68 Q-44 25 -4 45 Q31 27 59 69 L43 100 Q-6 85 -54 102Z" fill="#e8d6bd" stroke="#aa967d" strokeWidth="7"/>
-   <path d="M-57 -4 Q-65 -78 0 -83 Q66 -77 57 -1 L42 49 L-42 49Z" fill="#f0c5a4" stroke="#8d6657" strokeWidth="7"/>
-   <path d="M-61 -18 Q-90 -68 -35 -105 Q15 -132 54 -86 Q77 -58 54 -15 Q34 -50 13 -61 Q-8 -31 -61 -18Z" fill="#241a1b" stroke="#120f18" strokeWidth="7"/>
-   <path d="M-47 -80 Q-35 -116 -5 -119 M9 -113 Q39 -111 52 -80" fill="none" stroke="#5b382b" strokeWidth="7" strokeLinecap="round"/>
-   <path d="M-31 -5 Q-18 1 -7 -5" fill="none" stroke="#57372f" strokeWidth="4" strokeLinecap="round"/>
-   <path d="M17 -5 Q30 1 39 -5" fill="none" stroke="#57372f" strokeWidth="4" strokeLinecap="round"/>
-   <path d="M-55 -45 Q-93 -52 -89 -8 Q-87 30 -52 24Z" fill="#f2e2c9" stroke="#aa967d" strokeWidth="7"/>
-   <path d="M-54 -43 Q-87 -35 -79 -1" fill="none" stroke="#d2bda1" strokeWidth="5"/>
-   <path d="M-87 58 Q-125 70 -130 166 Q-128 209 -98 211 Q-68 200 -61 135Z" fill="#242235" stroke="#111326" strokeWidth="7"/>
-   <path d="M-105 96 Q-82 110 -72 148" fill="none" stroke="#51465a" strokeWidth="5"/>
-   <path d="M-88 -57 Q-105 -42 -102 -11" fill="none" stroke="#f2e4d0" strokeWidth="13" strokeLinecap="round"/>
-   <circle cx="-99" cy="-6" r="23" fill="#f0dfc6" stroke="#a9947b" strokeWidth="6"/>
-   <circle cx="-99" cy="-6" r="7" fill="#a9947b"/>
+ const p=f/11, swing=Math.sin(p), liftA=Math.max(0,swing)*12, liftB=Math.max(0,-swing)*12, bob=Math.abs(Math.sin(p*2))*3;
+ const special=scene===2||scene===3||scene===4;
+ return <g transform={`translate(540 1500) scale(1.12) translate(0 -397)`}>
+  <ellipse cx="0" cy="397" rx="100" ry="13" fill="#17182d" opacity=".3"/>
+  <g transform={`translate(0 ${bob})`}>
+   <path d="M-63 72 Q-112 82 -116 160 L-103 260 Q-94 281 -67 267 L-43 115Z" fill="#292337" stroke="#111326" strokeWidth="8"/>
+   <g transform={`translate(-25 228) rotate(${swing*22})`}>
+    <path d="M-17 0 Q-31 48 -22 93 L-16 151 Q2 164 23 151 L27 91 Q25 43 17 0Z" fill="#282638" stroke="#151629" strokeWidth="7"/>
+    <g transform={`translate(-10 ${145-liftA}) rotate(${-swing*5})`}><path d="M-7 0 Q-19 17 -14 29 Q15 46 56 27 L48 8 L19 0Z" fill="#f1e3ce" stroke="#a18e7c" strokeWidth="6"/><path d="M-14 28 Q17 43 56 27 L58 37 Q20 55 -16 39Z" fill="#8f7d7b" stroke="#655b66" strokeWidth="4"/></g>
+   </g>
+   <g transform={`translate(25 228) rotate(${-swing*22})`}>
+    <path d="M-17 0 Q-25 45 -25 93 L-22 151 Q0 164 23 151 L25 91 Q23 43 17 0Z" fill="#302d40" stroke="#151629" strokeWidth="7"/>
+    <g transform={`translate(-8 ${145-liftB}) rotate(${swing*5})`}><path d="M-7 0 Q-19 17 -14 29 Q15 46 56 27 L48 8 L19 0Z" fill="#f7ead6" stroke="#a18e7c" strokeWidth="6"/><path d="M-14 28 Q17 43 56 27 L58 37 Q20 55 -16 39Z" fill="#8f7d7b" stroke="#655b66" strokeWidth="4"/></g>
+   </g>
+   <path d="M-67 55 Q-42 23 -4 42 Q34 24 66 62 L78 190 Q38 222 -44 207 L-78 180Z" fill="#f0e2cc" stroke="#aa967d" strokeWidth="8"/>
+   <path d="M-54 72 Q-34 121 -26 190 L-65 184 Q-82 129 -72 91Z" fill="#dfcdb4"/>
+   <path d="M-48 66 Q-15 94 20 68" fill="none" stroke="#c4ad91" strokeWidth="7"/>
+   <g transform={special?"translate(-57 78) rotate(-15)":`translate(-57 78) rotate(${-swing*19})`}><path d="M0 0 Q-29 35 -24 83 L-12 118" fill="none" stroke="#eee0ca" strokeWidth="24" strokeLinecap="round"/><path d="M-12 118 Q-23 132 -12 143 Q2 150 8 136 L2 119Z" fill="#e9bd9d" stroke="#9d7764" strokeWidth="5"/></g>
+   <g transform={special?"translate(57 78) rotate(12)":`translate(57 78) rotate(${swing*19})`}><path d="M0 0 Q29 35 24 83 L12 118" fill="none" stroke="#f4e6d1" strokeWidth="24" strokeLinecap="round"/><path d="M12 118 Q23 132 12 143 Q-2 150 -8 136 L-2 119Z" fill="#e9bd9d" stroke="#9d7764" strokeWidth="5"/></g>
+   <path d="M-24 43 L-20 3 L22 3 L26 47Z" fill="#e9bd9d" stroke="#9d7764" strokeWidth="5"/>
+   <path d="M-55 -15 Q-64 -84 0 -91 Q64 -84 55 -15 L42 43 L-42 43Z" fill="#f0c5a4" stroke="#8d6657" strokeWidth="7"/>
+   <path d="M-61 -29 Q-90 -75 -35 -113 Q15 -139 54 -94 Q77 -63 54 -20 Q34 -58 13 -69 Q-8 -39 -61 -29Z" fill="#241a1b" stroke="#120f18" strokeWidth="7"/>
+   <path d="M-47 -91 Q-35 -125 -5 -127 M9 -121 Q39 -119 52 -91" fill="none" stroke="#5b382b" strokeWidth="7" strokeLinecap="round"/>
+   <path d="M-31 -8 Q-18 -2 -7 -8 M17 -8 Q30 -2 39 -8" fill="none" stroke="#57372f" strokeWidth="4" strokeLinecap="round"/>
+   <path d="M-55 -48 Q-93 -55 -89 -11 Q-87 27 -52 21Z" fill="#f2e2c9" stroke="#aa967d" strokeWidth="7"/>
+   <path d="M-54 -46 Q-87 -38 -79 -4" fill="none" stroke="#d2bda1" strokeWidth="5"/>
+   <path d="M-88 -61 Q-106 -45 -103 -13" fill="none" stroke="#f2e4d0" strokeWidth="13" strokeLinecap="round"/>
+   <circle cx="-99" cy="-8" r="23" fill="#f0dfc6" stroke="#a9947b" strokeWidth="6"/><circle cx="-99" cy="-8" r="7" fill="#a9947b"/>
   </g>
  </g>;
 };
@@ -87,7 +87,7 @@ const Scene=({index,local})=>{
   </AbsoluteFill>
   <div style={{position:"absolute",left:0,right:0,bottom:90,textAlign:"center",fontSize:18,letterSpacing:7,color:"#fff0c9",opacity:.8}}>ISHQ  •  ALFAAZ  •  EHSAAS</div>
   <AbsoluteFill style={{opacity:1-cap,pointerEvents:"none",background:"linear-gradient(110deg,transparent 25%,rgba(255,230,172,.8) 48%,rgba(199,98,122,.6) 52%,transparent 75%)",transform:`translateX(${interpolate(local,[82,95],[520,-520],clamp)}px) rotate(-8deg)`}}/>
-  <AbsoluteFill style={{pointerEvents:"none"}}><svg width="100%" height="100%" viewBox="0 0 1080 1920"><Boy f={local} scene={index}/></svg></AbsoluteFill>
+  <div style={{position:"absolute",inset:-30,transform:`scale(${zoom})`,pointerEvents:"none"}}><svg width="100%" height="100%" viewBox="0 0 1080 1920"><Boy f={local} scene={index}/></svg></div>
  </AbsoluteFill>;
 };
 export const ShayariReel=()=>{
