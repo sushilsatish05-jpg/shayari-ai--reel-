@@ -16,17 +16,17 @@ const paper="#f7e8c9", ink="#17182d", gold="#f6c95a";
 const Leaf=({x,y,s=1,r=0,color="#d4b94f",f=0})=><g transform={`translate(${x+Math.sin((f+x)/19)*5} ${y+Math.cos((f+y)/22)*4}) rotate(${r+Math.sin(f/20)*5}) scale(${s})`} filter="url(#shadow)"><path d="M0 0 C-28 -22 -24 -55 0 -68 C24 -55 28 -22 0 0Z" fill={color} stroke="#7e713e" strokeWidth="2"/></g>;
 const Bird=({x,y,f=0})=><g transform={`translate(${x+Math.sin(f/15)*9} ${y+Math.cos(f/18)*5})`} fill="none" stroke="#fff0d7" strokeWidth="7" strokeLinecap="round"><path d="M-28 5 Q-8 -22 8 4 Q22 -18 42 -2"/></g>;
 const Boy=({f,scene})=>{
- const walk=Math.sin(f/7)*13, bob=Math.sin(f/3.5)*4;
+ const walk=Math.sin(f/7)*18, lift=Math.max(0,Math.sin(f/7))*10;
  const arm=scene===2? -24:scene===3? 12:scene===4? -10:0;
- return <g transform={`translate(540 ${1110+bob})`}>
+ return <g transform="translate(540 1500) scale(1.18) translate(0 -390)">
   <ellipse cx="8" cy="365" rx="112" ry="15" fill="#17182d" opacity=".2"/>
   <g transform="translate(0 0)">
    <path d="M-54 65 Q-130 120 -115 260 L-76 284 L-25 155Z" fill="#272338" stroke="#101326" strokeWidth="8"/>
    <path d="M-72 98 Q-125 205 -125 270 Q-119 290 -94 281 L-42 181" fill="#383047" stroke="#18182a" strokeWidth="7"/>
-   <path d={`M-28 240 L${-58+walk*.55} ${340+Math.max(0,walk*.35)} L${-10+walk*.7} ${350+Math.max(0,walk*.35)} L38 255Z`} fill="#262437" stroke="#141628" strokeWidth="8"/>
-   <path d={`M38 245 L${50-walk*.55} ${345+Math.max(0,-walk*.35)} L${100-walk*.7} ${348+Math.max(0,-walk*.35)} L94 245Z`} fill="#252437" stroke="#141628" strokeWidth="8"/>
-   <path d={`M${-60+walk*.55} ${340+Math.max(0,walk*.35)} L${-80+walk*.55} ${370+Math.max(0,walk*.35)} Q${-42+walk*.55} ${392+Math.max(0,walk*.35)} ${5+walk*.55} ${375+Math.max(0,walk*.35)} L${walk*.55} ${350+Math.max(0,walk*.35)}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
-   <path d={`M${48-walk*.55} ${345+Math.max(0,-walk*.35)} L${37-walk*.55} ${375+Math.max(0,-walk*.35)} Q${85-walk*.55} ${397+Math.max(0,-walk*.35)} ${126-walk*.55} ${370+Math.max(0,-walk*.35)} L${102-walk*.55} ${350+Math.max(0,-walk*.35)}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
+   <path d={`M-28 240 L${-58+walk*.55} ${340-lift} L${-10+walk*.7} ${350-lift} L38 255Z`} fill="#262437" stroke="#141628" strokeWidth="8"/>
+   <path d={`M38 245 L${50-walk*.55} ${345-Math.max(0,-Math.sin(f/7))*10} L${100-walk*.7} ${348-Math.max(0,-Math.sin(f/7))*10} L94 245Z`} fill="#252437" stroke="#141628" strokeWidth="8"/>
+   <path d={`M${-60+walk*.55} ${340+Math.max(0,walk*.35)} L${-80+walk*.55} ${370-lift} Q${-42+walk*.55} ${392-lift} ${5+walk*.55} ${375-lift} L${walk*.55} ${350-lift}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
+   <path d={`M${48-walk*.55} ${345+Math.max(0,-walk*.35)} L${37-walk*.55} ${375-Math.max(0,-Math.sin(f/7))*10} Q${85-walk*.55} ${397-Math.max(0,-Math.sin(f/7))*10} ${126-walk*.55} ${370-Math.max(0,-Math.sin(f/7))*10} L${102-walk*.55} ${350-Math.max(0,-Math.sin(f/7))*10}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
    <path d="M-72 54 Q-115 65 -125 120 L-96 190 Q-28 210 48 180 L72 78 Q22 30 -72 54Z" fill="#f3e5ce" stroke="#a9957d" strokeWidth="8"/>
    <path d="M-64 70 Q-42 118 -30 165 L-82 171 Q-110 120 -95 91Z" fill="#e5d3b8"/>
    <path d={`M-78 104 Q-116 ${150+arm} -93 ${198+arm} L-62 ${194+arm} L-45 145`} fill="none" stroke="#e9d8bf" strokeWidth="24" strokeLinecap="round"/>
@@ -57,15 +57,15 @@ const Background=({f,scene})=><svg width="100%" height="100%" viewBox="0 0 1080 
  <circle cx="830" cy="920" r="190" fill="#ffdb70" opacity=".9"/>
  <path d="M0 1000 Q250 910 470 1020 T1080 970 V1400 H0Z" fill="#6d8b54" stroke="#3c5b3e" strokeWidth="14"/>
  <path d="M0 1130 Q240 1020 510 1150 T1080 1080 V1510 H0Z" fill="#3e6847" stroke="#254a39" strokeWidth="12"/>
- {Array.from({length:14},(_,i)=><g key={i} transform={`translate(${i*88-25} ${790+(i%4)*62})`}><path d="M0 360 L-10 0" stroke="#6b432d" strokeWidth="23"/>{Array.from({length:7},(_,j)=><Leaf key={j} x={(j%3)*32-30} y={j*22-35} s={.9} r={j*25} f={f} color={j%2?"#64804b":"#8b9b4f"}/>)}</g>)}
+ {Array.from({length:14},(_,i)=><g key={i} transform={`translate(${((i*88-25-f*2.2)%1232+1232)%1232-76} ${790+(i%4)*62})`}><path d="M0 360 L-10 0" stroke="#6b432d" strokeWidth="23"/>{Array.from({length:7},(_,j)=><Leaf key={j} x={(j%3)*32-30} y={j*22-35} s={.9} r={j*25} f={f} color={j%2?"#64804b":"#8b9b4f"}/>)}</g>)}
  <path d="M0 1270 H1080 V1540 H0Z" fill="#344b3c" stroke="#182d2b" strokeWidth="14"/>
  {Array.from({length:13},(_,i)=><path key={i} d={`M${i*92} 1270 V1540`} stroke="#182d2b" strokeWidth="18"/>)}
  <path d="M0 1500 L1080 1500 L1250 1920 L-170 1920Z" fill="url(#path)" stroke="#806f70" strokeWidth="12"/>
- <path d="M0 1770 L1080 1770" stroke="#6e6068" strokeWidth="9" opacity=".5"/>
+ <path d="M0 1770 L1080 1770" stroke="#6e6068" strokeWidth="9" opacity=".5"/><path d={`M${(f*5)%260-260} 1505 L${(f*5)%260+30} 1920 M${(f*5)%260} 1505 L${(f*5)%260+290} 1920 M${(f*5)%260+260} 1505 L${(f*5)%260+550} 1920 M${(f*5)%260+520} 1505 L${(f*5)%260+810} 1920`} stroke="#756a70" strokeWidth="5" opacity=".32"/>
  <g filter="url(#shadow)" transform="translate(250 820)"><path d="M0 20 L35 -70 L70 20Z" fill="#1b2030"/><path d="M18 12 L35 -42 L54 12Z" fill="#ffd66b"/><path d="M35 20 V600" stroke="#1b2030" strokeWidth="17"/><path d="M-4 610 H74" stroke="#1b2030" strokeWidth="26"/></g>
  <g filter="url(#shadow)" transform="translate(80 1390)"><path d="M0 0 H180 V55 H0Z M0 85 H180 V140 H0Z" fill="#a96535" stroke="#673d2b" strokeWidth="9"/></g>
- {Array.from({length:18},(_,i)=><Leaf key={i} x={(i*137+f*1.8)%1120-20} y={1180+(i%5)*105} s={.35+(i%3)*.12} r={i*29} f={f} color={i%2?"#e4c451":"#7d8b48"}/>)}
- {Array.from({length:5},(_,i)=><g key={i} transform={`translate(${720+i*95} ${1040+(i%2)*60})`}><path d="M0 100 V-40 H62 V100Z" fill="#6d70a6" stroke="#494d80" strokeWidth="7"/><rect x="13" y="-20" width="13" height="18" fill="#ffd76c"/><rect x="38" y="25" width="13" height="18" fill="#ffd76c"/></g>)}
+ {Array.from({length:18},(_,i)=><Leaf key={i} x={(i*137-f*3.2+2240)%1120-20} y={1180+(i%5)*105} s={.35+(i%3)*.12} r={i*29} f={f} color={i%2?"#e4c451":"#7d8b48"}/>)}
+ {Array.from({length:5},(_,i)=><g key={i} transform={`translate(${720+i*95-f*1.15} ${1040+(i%2)*60})`}><path d="M0 100 V-40 H62 V100Z" fill="#6d70a6" stroke="#494d80" strokeWidth="7"/><rect x="13" y="-20" width="13" height="18" fill="#ffd76c"/><rect x="38" y="25" width="13" height="18" fill="#ffd76c"/></g>)}
  {scene===0&&<g>{Array.from({length:4},(_,i)=><Bird key={i} x={720+i*80} y={360+i*45} f={f}/>)}</g>}
  {scene===1&&<g>{Array.from({length:9},(_,i)=><g key={i} transform={`translate(${260+i*66} ${600+Math.sin(f/9+i)*18}) rotate(${Math.sin(f/8+i)*18})`}><path d="M0 0 Q-22 -30 0 -52 Q22 -30 0 0Z" fill="#fff0d8" stroke="#d6b98d" strokeWidth="3"/></g>)}</g>}
  {scene===2&&<g transform="translate(540 760)" opacity={.9}><path d="M0 -115 C-115 -165 -175 -45 -95 35 C-35 100 0 135 0 135 C0 135 35 100 95 35 C175 -45 115 -165 0 -115Z" fill="#d75e72" stroke="#9c3857" strokeWidth="12"/><path d="M-70 -45 Q-30 -100 0 -60" fill="none" stroke="#ffd8ba" strokeWidth="10"/></g>}
