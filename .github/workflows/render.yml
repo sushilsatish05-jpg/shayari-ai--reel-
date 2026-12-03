@@ -2,8 +2,7 @@ name: Render Shayari Reel
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -13,8 +12,15 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Prepare original song segment
+        run: |
+          mkdir -p public
+          curl -L --fail --retry 3 "${SONG_URL}" -o /tmp/source.mp4
+          ffmpeg -y -i /tmp/source.mp4 -vn -ss 70.9 -t 58.7 -acodec libmp3lame -b:a 192k public/song.mp3
+        env:
+          SONG_URL: "https://storage.googleapis.com/vidiq-user-videos/44ac6216-d40d-4cc1-8889-38e409d7f333/09f46482-f0bc-422a-8be5-f73a02ec33c5.mp4?GoogleAccessId=ai-proxy-20261001%40studious-pen-429.vid.io.iam.gserviceaccount.com&Expires=1796910381&Signature=mCU3q5OzM7luyZh%2B%2BfL%2FBeCSV9T6jWhpmH2mEa1rUn9EpDbuflqK2aNVUjQDUMo3CqH0LT4aq7nAksr5JJbiRVV64Yn76UGyn1%2Fbr9DwUqooXw0mshL%2B9vwFSjvUf9fcz8oOrH9QTMPz5VbH%2FjD58BxbMSEuLdrcMLca2oA7nd7ksBgTcGJ2fbCfFjroNkpqv%2FBoDe0ePGGc%2FdKvsoHi%2FGl%2F5epf2Wq6fsGpHxly%2Fa3ZycwcnxzKiddWBHAmCRThn%2ByruqQYSlDzQG2jxHr6kKOSyGPCkMS%2FkkFB1xgxlwNk5cHFrFCj0F8uOyBXa7THQxMAPMDiAKWwV9QyIulevg%3D%3D"
       - run: npx remotion render src/index.jsx ShayariReel out/shayari-reel.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: shayari-ai-reel
+          name: shayari-ai-reel-16x9
           path: out/shayari-reel.mp4
