@@ -16,34 +16,85 @@ const paper="#f7e8c9", ink="#17182d", gold="#f6c95a";
 const Leaf=({x,y,s=1,r=0,color="#d4b94f",f=0})=><g transform={`translate(${x+Math.sin((f+x)/19)*5} ${y+Math.cos((f+y)/22)*4}) rotate(${r+Math.sin(f/20)*5}) scale(${s})`} filter="url(#shadow)"><path d="M0 0 C-28 -22 -24 -55 0 -68 C24 -55 28 -22 0 0Z" fill={color} stroke="#7e713e" strokeWidth="2"/></g>;
 const Bird=({x,y,f=0})=><g transform={`translate(${x+Math.sin(f/15)*9} ${y+Math.cos(f/18)*5})`} fill="none" stroke="#fff0d7" strokeWidth="7" strokeLinecap="round"><path d="M-28 5 Q-8 -22 8 4 Q22 -18 42 -2"/></g>;
 const Boy=({f,scene})=>{
- const p=f/11, swing=Math.sin(p), liftA=Math.max(0,swing)*12, liftB=Math.max(0,-swing)*12, bob=Math.abs(Math.sin(p*2))*3;
+ const phase=f/10.5, stride=Math.sin(phase), counter=Math.sin(phase+Math.PI);
+ const liftA=Math.max(0,stride)*17, liftB=Math.max(0,counter)*17;
+ const kneeA=Math.max(0,stride)*19, kneeB=Math.max(0,counter)*19;
+ const bob=Math.abs(Math.sin(phase*2))*4;
+ const torsoTurn=Math.sin(phase)*2.8;
+ const headTilt=Math.sin(phase+0.5)*2.2;
  const special=scene===2||scene===3||scene===4;
- return <g transform={`translate(540 1500) scale(1.12) translate(0 -397)`}>
-  <ellipse cx="0" cy="397" rx="100" ry="13" fill="#17182d" opacity=".3"/>
-  <g transform={`translate(0 ${bob})`}>
-   <path d="M-63 72 Q-112 82 -116 160 L-103 260 Q-94 281 -67 267 L-43 115Z" fill="#292337" stroke="#111326" strokeWidth="8"/>
-   <g transform={`translate(-25 228) rotate(${swing*22})`}>
-    <path d="M-17 0 Q-31 48 -22 93 L-16 151 Q2 164 23 151 L27 91 Q25 43 17 0Z" fill="#282638" stroke="#151629" strokeWidth="7"/>
-    <g transform={`translate(-10 ${145-liftA}) rotate(${-swing*5})`}><path d="M-7 0 Q-19 17 -14 29 Q15 46 56 27 L48 8 L19 0Z" fill="#f1e3ce" stroke="#a18e7c" strokeWidth="6"/><path d="M-14 28 Q17 43 56 27 L58 37 Q20 55 -16 39Z" fill="#8f7d7b" stroke="#655b66" strokeWidth="4"/></g>
+ const armSwing=special?0:stride*18;
+ const skin="#efc4a3", skinShade="#bd8e77", hoodie="#f0e3cf", hoodieShade="#d8c6ad";
+ return <g transform="translate(540 1500) scale(1.2) translate(0 -397)">
+  <ellipse cx="0" cy="399" rx="91" ry="11" fill="#17182d" opacity=".28"/>
+  <g transform={`translate(0 ${bob}) rotate(${torsoTurn} 0 130)`}>
+   {/* backpack sits behind the shoulder and moves with the torso */}
+   <g filter="url(#shadow)">
+    <path d="M-70 65 Q-105 78 -103 147 L-91 231 Q-83 250 -57 237 L-43 93Z" fill="#343047" stroke="#17182d" strokeWidth="8"/>
+    <path d="M-88 104 Q-103 153 -84 207 L-62 212 L-57 126Z" fill="#51435a" stroke="#282338" strokeWidth="5"/>
+    <path d="M-82 184 L-57 188 L-57 218 L-82 220Z" fill="#b58a58" stroke="#5e4b4a" strokeWidth="4"/>
    </g>
-   <g transform={`translate(25 228) rotate(${-swing*22})`}>
-    <path d="M-17 0 Q-25 45 -25 93 L-22 151 Q0 164 23 151 L25 91 Q23 43 17 0Z" fill="#302d40" stroke="#151629" strokeWidth="7"/>
-    <g transform={`translate(-8 ${145-liftB}) rotate(${swing*5})`}><path d="M-7 0 Q-19 17 -14 29 Q15 46 56 27 L48 8 L19 0Z" fill="#f7ead6" stroke="#a18e7c" strokeWidth="6"/><path d="M-14 28 Q17 43 56 27 L58 37 Q20 55 -16 39Z" fill="#8f7d7b" stroke="#655b66" strokeWidth="4"/></g>
+   {/* legs: independently hinged at the hips, with bent knees and lifting shoes */}
+   <g transform={`translate(-27 220) rotate(${stride*23})`}>
+    <path d="M-17 0 Q-28 40 -22 79 L-16 91 Q0 101 18 88 L22 75 Q22 36 16 0Z" fill="#29283a" stroke="#151629" strokeWidth="7"/>
+    <g transform={`translate(0 82) rotate(${-kneeA*.65})`}>
+     <path d="M-16 0 Q-20 32 -15 72 L-10 145 Q8 155 25 143 L21 73 Q18 34 17 0Z" fill="#302e42" stroke="#151629" strokeWidth="7"/>
+     <path d="M-11 25 L17 28 M-10 93 L20 94" stroke="#555064" strokeWidth="4" opacity=".65"/>
+     <g transform={`translate(-9 ${140-liftA}) rotate(${-stride*8})`}>
+      <path d="M-5 0 Q-22 13 -17 29 Q-4 42 34 34 L55 22 L48 5 L18 -1Z" fill="#f4e7d4" stroke="#a18e7c" strokeWidth="6"/>
+      <path d="M-17 27 Q14 43 55 22 L59 35 Q21 54 -18 40Z" fill="#8c7a7d" stroke="#655b66" strokeWidth="4"/>
+      <path d="M5 10 L29 13" stroke="#b8a69a" strokeWidth="3"/>
+     </g>
+    </g>
    </g>
-   <path d="M-67 55 Q-42 23 -4 42 Q34 24 66 62 L78 190 Q38 222 -44 207 L-78 180Z" fill="#f0e2cc" stroke="#aa967d" strokeWidth="8"/>
-   <path d="M-54 72 Q-34 121 -26 190 L-65 184 Q-82 129 -72 91Z" fill="#dfcdb4"/>
-   <path d="M-48 66 Q-15 94 20 68" fill="none" stroke="#c4ad91" strokeWidth="7"/>
-   <g transform={special?"translate(-57 78) rotate(-15)":`translate(-57 78) rotate(${-swing*19})`}><path d="M0 0 Q-29 35 -24 83 L-12 118" fill="none" stroke="#eee0ca" strokeWidth="24" strokeLinecap="round"/><path d="M-12 118 Q-23 132 -12 143 Q2 150 8 136 L2 119Z" fill="#e9bd9d" stroke="#9d7764" strokeWidth="5"/></g>
-   <g transform={special?"translate(57 78) rotate(12)":`translate(57 78) rotate(${swing*19})`}><path d="M0 0 Q29 35 24 83 L12 118" fill="none" stroke="#f4e6d1" strokeWidth="24" strokeLinecap="round"/><path d="M12 118 Q23 132 12 143 Q-2 150 -8 136 L-2 119Z" fill="#e9bd9d" stroke="#9d7764" strokeWidth="5"/></g>
-   <path d="M-24 43 L-20 3 L22 3 L26 47Z" fill="#e9bd9d" stroke="#9d7764" strokeWidth="5"/>
-   <path d="M-55 -15 Q-64 -84 0 -91 Q64 -84 55 -15 L42 43 L-42 43Z" fill="#f0c5a4" stroke="#8d6657" strokeWidth="7"/>
-   <path d="M-61 -29 Q-90 -75 -35 -113 Q15 -139 54 -94 Q77 -63 54 -20 Q34 -58 13 -69 Q-8 -39 -61 -29Z" fill="#241a1b" stroke="#120f18" strokeWidth="7"/>
-   <path d="M-47 -91 Q-35 -125 -5 -127 M9 -121 Q39 -119 52 -91" fill="none" stroke="#5b382b" strokeWidth="7" strokeLinecap="round"/>
-   <path d="M-31 -8 Q-18 -2 -7 -8 M17 -8 Q30 -2 39 -8" fill="none" stroke="#57372f" strokeWidth="4" strokeLinecap="round"/>
-   <path d="M-55 -48 Q-93 -55 -89 -11 Q-87 27 -52 21Z" fill="#f2e2c9" stroke="#aa967d" strokeWidth="7"/>
-   <path d="M-54 -46 Q-87 -38 -79 -4" fill="none" stroke="#d2bda1" strokeWidth="5"/>
-   <path d="M-88 -61 Q-106 -45 -103 -13" fill="none" stroke="#f2e4d0" strokeWidth="13" strokeLinecap="round"/>
-   <circle cx="-99" cy="-8" r="23" fill="#f0dfc6" stroke="#a9947b" strokeWidth="6"/><circle cx="-99" cy="-8" r="7" fill="#a9947b"/>
+   <g transform={`translate(27 220) rotate(${counter*23})`}>
+    <path d="M-17 0 Q-22 38 -22 77 L-17 92 Q1 100 18 88 L22 75 Q20 34 16 0Z" fill="#302e42" stroke="#151629" strokeWidth="7"/>
+    <g transform={`translate(0 82) rotate(${-kneeB*.65})`}>
+     <path d="M-16 0 Q-20 32 -15 72 L-10 145 Q8 155 25 143 L21 73 Q18 34 17 0Z" fill="#29283a" stroke="#151629" strokeWidth="7"/>
+     <path d="M-11 25 L17 28 M-10 93 L20 94" stroke="#555064" strokeWidth="4" opacity=".65"/>
+     <g transform={`translate(-9 ${140-liftB}) rotate(${-counter*8})`}>
+      <path d="M-5 0 Q-22 13 -17 29 Q-4 42 34 34 L55 22 L48 5 L18 -1Z" fill="#f4e7d4" stroke="#a18e7c" strokeWidth="6"/>
+      <path d="M-17 27 Q14 43 55 22 L59 35 Q21 54 -18 40Z" fill="#8c7a7d" stroke="#655b66" strokeWidth="4"/>
+      <path d="M5 10 L29 13" stroke="#b8a69a" strokeWidth="3"/>
+     </g>
+    </g>
+   </g>
+   {/* hoodie body, shaped with a slight walking lean */}
+   <path d="M-66 55 Q-45 22 -12 36 L12 36 Q47 23 67 58 L79 185 Q47 218 0 215 Q-48 218 -79 184Z" fill={hoodie} stroke="#a9957e" strokeWidth="8" filter="url(#shadow)"/>
+   <path d="M-62 74 Q-46 115 -43 186 L-67 178 Q-82 126 -72 91Z" fill={hoodieShade}/>
+   <path d="M-30 47 Q0 72 30 47" fill="none" stroke="#c5b198" strokeWidth="7"/>
+   <path d="M-12 66 L-17 106 M12 66 L17 106" stroke="#b49b80" strokeWidth="4" strokeLinecap="round"/>
+   <path d="M-32 153 Q0 141 32 153 L38 184 Q0 197 -38 184Z" fill="#e4d3bb" stroke="#c0aa8f" strokeWidth="4"/>
+   <path d="M-22 164 Q0 157 22 164" fill="none" stroke="#c0aa8f" strokeWidth="3"/>
+   {/* sleeves and forearms swing opposite to the legs */}
+   <g transform={`translate(-59 72) rotate(${special?-27:-armSwing})`}>
+    <path d="M0 0 Q-29 30 -25 72 L-16 111" fill="none" stroke={hoodie} strokeWidth="25" strokeLinecap="round"/>
+    <path d="M-23 51 L-37 77" stroke={hoodieShade} strokeWidth="4" opacity=".75"/>
+    <g transform="translate(-16 110) rotate(-9)"><path d="M0 0 Q-11 12 -4 27 Q6 38 17 26 L15 8Z" fill={skin} stroke={skinShade} strokeWidth="5"/><path d="M-1 18 L11 23" stroke="#d5a58a" strokeWidth="3"/></g>
+   </g>
+   <g transform={`translate(59 72) rotate(${special?18:armSwing})`}>
+    <path d="M0 0 Q29 30 25 72 L16 111" fill="none" stroke={hoodie} strokeWidth="25" strokeLinecap="round"/>
+    <path d="M23 51 L37 77" stroke={hoodieShade} strokeWidth="4" opacity=".75"/>
+    <g transform="translate(16 110) rotate(9)"><path d="M0 0 Q11 12 4 27 Q-6 38 -17 26 L-15 8Z" fill={skin} stroke={skinShade} strokeWidth="5"/><path d="M1 18 L-11 23" stroke="#d5a58a" strokeWidth="3"/></g>
+   </g>
+   {/* neck, hood and head */}
+   <path d="M-24 35 L-20 0 L22 0 L26 40Z" fill={skin} stroke={skinShade} strokeWidth="5"/>
+   <path d="M-49 45 Q-66 19 -46 -2 Q0 -30 46 -2 Q66 18 49 48 L31 63 Q0 44 -31 63Z" fill="#e8d8c1" stroke="#aa967d" strokeWidth="6"/>
+   <g transform={`rotate(${headTilt} 0 -55)`}>
+    <path d="M-55 -24 Q-67 -84 0 -94 Q67 -84 55 -20 L42 35 Q0 61 -42 35Z" fill={skin} stroke="#8d6657" strokeWidth="7"/>
+    <path d="M-62 -31 Q-91 -76 -38 -115 Q12 -143 54 -97 Q78 -64 54 -20 Q37 -57 12 -72 Q-8 -39 -62 -31Z" fill="#241a1b" stroke="#120f18" strokeWidth="7"/>
+    <path d="M-43 -93 Q-30 -124 -4 -128 M8 -123 Q35 -120 51 -92" fill="none" stroke="#684333" strokeWidth="7" strokeLinecap="round"/>
+    <path d="M-31 -10 Q-19 -1 -7 -9 M15 -9 Q28 -1 39 -10" fill="none" stroke="#57372f" strokeWidth="4" strokeLinecap="round"/>
+    <path d="M-4 13 Q7 19 17 12" fill="none" stroke="#a66e62" strokeWidth="4" strokeLinecap="round"/>
+    <path d="M-55 -47 Q-92 -56 -89 -12 Q-87 25 -52 21Z" fill="#f2e2c9" stroke="#aa967d" strokeWidth="7"/>
+    <path d="M-54 -46 Q-87 -38 -79 -4" fill="none" stroke="#d2bda1" strokeWidth="5"/>
+    {/* over-ear headphone and band */}
+    <path d="M-75 -56 Q-70 -127 0 -130 Q68 -126 76 -57" fill="none" stroke="#27283b" strokeWidth="12"/>
+    <rect x="-104" y="-43" width="24" height="70" rx="11" fill="#d8c9ad" stroke="#756b70" strokeWidth="6"/>
+    <circle cx="-92" cy="-8" r="13" fill="#f0dfc6" stroke="#a9947b" strokeWidth="4"/>
+    <circle cx="-92" cy="-8" r="5" fill="#a9947b"/>
+    <path d="M75 -46 Q96 -36 91 8 Q88 28 72 23 L64 -13Z" fill="#d8c9ad" stroke="#756b70" strokeWidth="6"/>
+   </g>
   </g>
  </g>;
 };
