@@ -27,14 +27,14 @@ jobs:
           curl -L --fail --retry 3 "$SONG_URL" -o /tmp/source.mp4
           ffmpeg -y -i /tmp/source.mp4 -vn -ss 70.9 -t 58.7 -acodec libmp3lame -b:a 192k public/song.mp3
           test -s public/song.mp3
-      - name: Render 16:9 reel
-        run: npx remotion render src/index.jsx ShayariReel out/shayari-reel.mp4
+      - name: Render vertical 9:16 reel
+        run: npx remotion render src/index.jsx ShayariReel out/shayari-reel-9x16.mp4
       - name: Verify rendered video
         run: |
-          test -s out/shayari-reel.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 out/shayari-reel.mp4
+          test -s out/shayari-reel-9x16.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of default=noprint_wrappers=1 out/shayari-reel-9x16.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: shayari-ai-reel-16x9
-          path: out/shayari-reel.mp4
+          name: shayari-ai-reel-9x16
+          path: out/shayari-reel-9x16.mp4
           if-no-files-found: error
