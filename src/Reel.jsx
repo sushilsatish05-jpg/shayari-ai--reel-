@@ -1,151 +1,103 @@
 import React from "react";
-import "@fontsource/noto-serif-devanagari/700.css";
-import {AbsoluteFill, interpolate, useCurrentFrame, Easing} from "remotion";
+import {AbsoluteFill, Audio, staticFile, useCurrentFrame, interpolate, Easing} from "remotion";
 
 const LINES = [
-  "उनकी तारीफ़ में कहें क्या",
-  "अल्फ़ाज़ ही नहीं हैं",
-  "जो कुछ मेरा है, सब कुछ उनका",
-  "उनसे ज़्यादा क़सम से हमको",
-  "कोई ख़ास ही नहीं है",
-  "ख़याल है बड़ा, उनका"
+"आँखों के सामने तुम देर तक बैठे रहो",
+"मैं तुम्हें सारी रात देखूँ, सुबह होने तक",
+"बाग़ों से तुम्हारे लिए गुलाब तोड़ लाऊँ",
+"और बस यही कहता रहूँ — आप जनाब",
+"तुम तो तारों से भी ज़्यादा ख़ूबसूरत हो",
+"तुम्हारे जैसा कोई दूसरा हो ही नहीं सकता",
+"तुम तो तारों से भी ज़्यादा ख़ूबसूरत हो",
+"तुम्हारे जैसा कोई दूसरा हो ही नहीं सकता",
+"जितना प्यार करना मुझे आता था",
+"मैंने वो सब तुमसे ही कर लिया है",
+"मैं तो उन राहों को चूम लूँ",
+"जिनसे होकर तुम कभी गुज़रे थे",
+"बस दो ही बातें हैं, और कोई नहीं",
+"या तो तुम हो, या फिर कोई नहीं",
+"ओ मेरी बात भी सुन लो ना"
+];
+const DUR=[3.7,4.1,3.8,3.5,3.8,3.8,3.8,3.8,3.6,3.8,3.7,3.8,3.7,3.8,3.8];
+const START=DUR.reduce((a,v,i)=>(a.push((a[i-1]||0)+ (i?DUR[i-1]:0)),a),[]);
+const PALETTES=[
+["#101a35","#4b4268","#d68b83"],["#111a38","#61506f","#f1b48a"],
+["#17263b","#536b57","#d4a06e"],["#25203e","#814b63","#e9a16f"],
+["#111b3d","#514a7b","#c18bc2"],["#171b3e","#373c70","#d9b6a1"],
+["#101b3d","#5b4a87","#f2b2bd"],["#171b39","#6e4169","#f3a5a0"],
+["#172a3a","#3e725e","#e6bd7d"],["#29213c","#925d70","#f1b18c"],
+["#18283b","#526b68","#d6b18a"],["#1b2340","#665273","#e5b7a0"],
+["#251f3d","#85566a","#edaa8b"],["#28213d","#aa6c65","#f5bf8e"],
+["#171c39","#584c76","#e9b6a3"]
 ];
 const clamp={extrapolateLeft:"clamp",extrapolateRight:"clamp"};
-const smooth=(f,a,b)=>Easing.inOut(Easing.cubic)(interpolate(f,[a,b],[0,1],clamp));
-const paper="#f7e8c9", ink="#17182d", gold="#f6c95a";
-const Leaf=({x,y,s=1,r=0,color="#d4b94f",f=0})=><g transform={`translate(${x+Math.sin((f+x)/19)*5} ${y+Math.cos((f+y)/22)*4}) rotate(${r+Math.sin(f/20)*5}) scale(${s})`} filter="url(#shadow)"><path d="M0 0 C-28 -22 -24 -55 0 -68 C24 -55 28 -22 0 0Z" fill={color} stroke="#7e713e" strokeWidth="2"/></g>;
-const Bird=({x,y,f=0})=><g transform={`translate(${x+Math.sin(f/15)*9} ${y+Math.cos(f/18)*5})`} fill="none" stroke="#fff0d7" strokeWidth="7" strokeLinecap="round"><path d="M-28 5 Q-8 -22 8 4 Q22 -18 42 -2"/></g>;
+const ease=(f,a,b)=>Easing.inOut(Easing.cubic)(interpolate(f,[a,b],[0,1],clamp));
+const Rose=({x,y,s=1,turn=0})=><g transform={`translate(${x} ${y}) rotate(${turn}) scale(${s})`} filter="url(#shadow)"><path d="M0 0 Q-42 -18 -27 -51 Q-12 -77 5 -54 Q27 -83 44 -51 Q61 -15 0 0Z" fill="#d94f71" stroke="#8e365a" strokeWidth="7"/><path d="M0 0 Q5 42 0 78 M0 34 Q-38 12 -45 36 Q-20 61 0 42 M1 49 Q34 16 45 39 Q29 66 1 57" fill="#72945d" stroke="#385c48" strokeWidth="6"/></g>;
 const Boy=({f,scene})=>{
- const phase=f/6.8, stride=Math.sin(phase), counter=Math.sin(phase+Math.PI);
- const liftA=Math.max(0,stride)*23, liftB=Math.max(0,counter)*23;
- const kneeA=Math.max(0,stride)*25, kneeB=Math.max(0,counter)*25;
- const bob=Math.abs(Math.sin(phase*2))*3.2;
- const torsoTurn=Math.sin(phase)*3.8;
- const headTilt=Math.sin(phase+0.5)*2.8;
- const special=scene===2||scene===3||scene===4;
- const armSwing=special?Math.sin(phase)*5:stride*27;
- const skin="#efc4a3", skinShade="#bd8e77", hoodie="#f0e3cf", hoodieShade="#d8c6ad";
- return <g transform={`translate(${540+interpolate(f,[0,95],[-48,48],clamp)} 1500) scale(1.2) translate(0 -397)`}>
-  <ellipse cx="0" cy="399" rx="91" ry="11" fill="#17182d" opacity=".28"/>
-  <g transform={`translate(0 ${bob}) rotate(${torsoTurn} 0 130)`}>
-   {/* backpack sits behind the shoulder and moves with the torso */}
-   <g filter="url(#shadow)">
-    <path d="M-70 65 Q-105 78 -103 147 L-91 231 Q-83 250 -57 237 L-43 93Z" fill="#343047" stroke="#17182d" strokeWidth="8"/>
-    <path d="M-88 104 Q-103 153 -84 207 L-62 212 L-57 126Z" fill="#51435a" stroke="#282338" strokeWidth="5"/>
-    <path d="M-82 184 L-57 188 L-57 218 L-82 220Z" fill="#b58a58" stroke="#5e4b4a" strokeWidth="4"/>
-   </g>
-   {/* legs: independently hinged at the hips, with bent knees and lifting shoes */}
-   <g transform={`translate(-27 220) rotate(${stride*23})`}>
-    <path d="M-17 0 Q-28 40 -22 79 L-16 91 Q0 101 18 88 L22 75 Q22 36 16 0Z" fill="#29283a" stroke="#151629" strokeWidth="7"/>
-    <g transform={`translate(0 82) rotate(${-kneeA*.65})`}>
-     <path d="M-16 0 Q-20 32 -15 72 L-10 145 Q8 155 25 143 L21 73 Q18 34 17 0Z" fill="#302e42" stroke="#151629" strokeWidth="7"/>
-     <path d="M-11 25 L17 28 M-10 93 L20 94" stroke="#555064" strokeWidth="4" opacity=".65"/>
-     <g transform={`translate(-9 ${140-liftA}) rotate(${-stride*8})`}>
-      <path d="M-5 0 Q-22 13 -17 29 Q-4 42 34 34 L55 22 L48 5 L18 -1Z" fill="#f4e7d4" stroke="#a18e7c" strokeWidth="6"/>
-      <path d="M-17 27 Q14 43 55 22 L59 35 Q21 54 -18 40Z" fill="#8c7a7d" stroke="#655b66" strokeWidth="4"/>
-      <path d="M5 10 L29 13" stroke="#b8a69a" strokeWidth="3"/>
-     </g>
-    </g>
-   </g>
-   <g transform={`translate(27 220) rotate(${counter*23})`}>
-    <path d="M-17 0 Q-22 38 -22 77 L-17 92 Q1 100 18 88 L22 75 Q20 34 16 0Z" fill="#302e42" stroke="#151629" strokeWidth="7"/>
-    <g transform={`translate(0 82) rotate(${-kneeB*.65})`}>
-     <path d="M-16 0 Q-20 32 -15 72 L-10 145 Q8 155 25 143 L21 73 Q18 34 17 0Z" fill="#29283a" stroke="#151629" strokeWidth="7"/>
-     <path d="M-11 25 L17 28 M-10 93 L20 94" stroke="#555064" strokeWidth="4" opacity=".65"/>
-     <g transform={`translate(-9 ${140-liftB}) rotate(${-counter*8})`}>
-      <path d="M-5 0 Q-22 13 -17 29 Q-4 42 34 34 L55 22 L48 5 L18 -1Z" fill="#f4e7d4" stroke="#a18e7c" strokeWidth="6"/>
-      <path d="M-17 27 Q14 43 55 22 L59 35 Q21 54 -18 40Z" fill="#8c7a7d" stroke="#655b66" strokeWidth="4"/>
-      <path d="M5 10 L29 13" stroke="#b8a69a" strokeWidth="3"/>
-     </g>
-    </g>
-   </g>
-   {/* hoodie body, shaped with a slight walking lean */}
-   <path d="M-66 55 Q-45 22 -12 36 L12 36 Q47 23 67 58 L79 185 Q47 218 0 215 Q-48 218 -79 184Z" fill={hoodie} stroke="#a9957e" strokeWidth="8" filter="url(#shadow)"/>
-   <path d="M-62 74 Q-46 115 -43 186 L-67 178 Q-82 126 -72 91Z" fill={hoodieShade}/>
-   <path d="M-30 47 Q0 72 30 47" fill="none" stroke="#c5b198" strokeWidth="7"/>
-   <path d="M-12 66 L-17 106 M12 66 L17 106" stroke="#b49b80" strokeWidth="4" strokeLinecap="round"/>
-   <path d="M-32 153 Q0 141 32 153 L38 184 Q0 197 -38 184Z" fill="#e4d3bb" stroke="#c0aa8f" strokeWidth="4"/>
-   <path d="M-22 164 Q0 157 22 164" fill="none" stroke="#c0aa8f" strokeWidth="3"/>
-   {/* sleeves and forearms swing opposite to the legs */}
-   <g transform={`translate(-59 72) rotate(${special?-27-armSwing*.28:-armSwing})`}>
-    <path d="M0 0 Q-29 30 -25 72 L-16 111" fill="none" stroke={hoodie} strokeWidth="25" strokeLinecap="round"/>
-    <path d="M-23 51 L-37 77" stroke={hoodieShade} strokeWidth="4" opacity=".75"/>
-    <g transform="translate(-16 110) rotate(-9)"><path d="M0 0 Q-11 12 -4 27 Q6 38 17 26 L15 8Z" fill={skin} stroke={skinShade} strokeWidth="5"/><path d="M-1 18 L11 23" stroke="#d5a58a" strokeWidth="3"/></g>
-   </g>
-   <g transform={`translate(59 72) rotate(${special?18+armSwing*.28:armSwing})`}>
-    <path d="M0 0 Q29 30 25 72 L16 111" fill="none" stroke={hoodie} strokeWidth="25" strokeLinecap="round"/>
-    <path d="M23 51 L37 77" stroke={hoodieShade} strokeWidth="4" opacity=".75"/>
-    <g transform="translate(16 110) rotate(9)"><path d="M0 0 Q11 12 4 27 Q-6 38 -17 26 L-15 8Z" fill={skin} stroke={skinShade} strokeWidth="5"/><path d="M1 18 L-11 23" stroke="#d5a58a" strokeWidth="3"/></g>
-   </g>
-   {/* neck, hood and head */}
-   <path d="M-24 35 L-20 0 L22 0 L26 40Z" fill={skin} stroke={skinShade} strokeWidth="5"/>
-   <path d="M-49 45 Q-66 19 -46 -2 Q0 -30 46 -2 Q66 18 49 48 L31 63 Q0 44 -31 63Z" fill="#e8d8c1" stroke="#aa967d" strokeWidth="6"/>
-   <g transform={`rotate(${headTilt} 0 -55)`}>
-    <path d="M-55 -24 Q-67 -84 0 -94 Q67 -84 55 -20 L42 35 Q0 61 -42 35Z" fill={skin} stroke="#8d6657" strokeWidth="7"/>
-    <path d="M-62 -31 Q-91 -76 -38 -115 Q12 -143 54 -97 Q78 -64 54 -20 Q37 -57 12 -72 Q-8 -39 -62 -31Z" fill="#241a1b" stroke="#120f18" strokeWidth="7"/>
-    <path d="M-43 -93 Q-30 -124 -4 -128 M8 -123 Q35 -120 51 -92" fill="none" stroke="#684333" strokeWidth="7" strokeLinecap="round"/>
-    <path d="M-31 -10 Q-19 -1 -7 -9 M15 -9 Q28 -1 39 -10" fill="none" stroke="#57372f" strokeWidth="4" strokeLinecap="round"/>
-    <path d="M-4 13 Q7 19 17 12" fill="none" stroke="#a66e62" strokeWidth="4" strokeLinecap="round"/>
-    <path d="M-55 -47 Q-92 -56 -89 -12 Q-87 25 -52 21Z" fill="#f2e2c9" stroke="#aa967d" strokeWidth="7"/>
-    <path d="M-54 -46 Q-87 -38 -79 -4" fill="none" stroke="#d2bda1" strokeWidth="5"/>
-    {/* over-ear headphone and band */}
-    <path d="M-75 -56 Q-70 -127 0 -130 Q68 -126 76 -57" fill="none" stroke="#27283b" strokeWidth="12"/>
-    <rect x="-104" y="-43" width="24" height="70" rx="11" fill="#d8c9ad" stroke="#756b70" strokeWidth="6"/>
-    <circle cx="-92" cy="-8" r="13" fill="#f0dfc6" stroke="#a9947b" strokeWidth="4"/>
-    <circle cx="-92" cy="-8" r="5" fill="#a9947b"/>
-    <path d="M75 -46 Q96 -36 91 8 Q88 28 72 23 L64 -13Z" fill="#d8c9ad" stroke="#756b70" strokeWidth="6"/>
-   </g>
+ const walk=Math.sin(f/8), bob=Math.abs(Math.sin(f/4))*4;
+ const x=interpolate(f,[0,110],[670,890],clamp);
+ const arm=scene===2||scene===3? -24+Math.sin(f/10)*7:walk*22;
+ return <g transform={`translate(${x} ${770+bob})`} filter="url(#shadow)">
+  <ellipse cx="0" cy="228" rx="94" ry="15" fill="#10152c" opacity=".35"/>
+  <g transform={`rotate(${walk*2} 0 70)`}>
+   <path d="M-38 142 L-48 218 L-15 221 L8 151 M16 147 L22 220 L55 218 L45 143" fill="#292a43" stroke="#15182d" strokeWidth="9"/>
+   <path d="M-51 217 Q-75 231 -31 241 L2 237 L-7 219Z M18 220 L13 239 Q45 250 72 235 L53 217Z" fill="#f0dfc7" stroke="#897c7d" strokeWidth="6"/>
+   <path d="M-60 10 Q-42 -12 -9 -7 L33 -6 Q61 1 62 42 L48 157 Q0 179 -55 153 L-70 48Z" fill="#eee1d0" stroke="#9e8c7e" strokeWidth="9"/>
+   <path d="M-55 20 Q-72 58 -66 108 L-47 137" fill="none" stroke="#d2c0ab" strokeWidth="25" strokeLinecap="round"/>
+   <path d="M52 20 Q76 50 63 100 L49 132" fill="none" stroke="#eee1d0" strokeWidth="24" strokeLinecap="round" transform={`rotate(${arm} 52 20)`}/>
+   <path d="M-25 -10 L-23 -39 L22 -39 L27 -8" fill="#d9a98d" stroke="#916b60" strokeWidth="6"/>
+   <path d="M-51 -51 Q-63 -118 0 -123 Q63 -118 54 -50 L42 -8 Q0 19 -42 -8Z" fill="#e7b99a" stroke="#926e61" strokeWidth="7"/>
+   <path d="M-58 -58 Q-78 -113 -27 -145 Q27 -166 56 -124 Q76 -91 52 -52 Q22 -90 -3 -99 Q-22 -66 -58 -58Z" fill="#241c27" stroke="#15121e" strokeWidth="7"/>
+   <path d="M-29 -51 Q-17 -44 -6 -51 M14 -51 Q28 -44 38 -51" stroke="#49313a" strokeWidth="5" fill="none" strokeLinecap="round"/>
+   <path d="M-5 -20 Q7 -12 18 -21" stroke="#a45f63" strokeWidth="4" fill="none" strokeLinecap="round"/>
+   <path d="M-57 -53 Q-89 -48 -83 -9 Q-78 16 -51 8Z" fill="#e8d9c7" stroke="#998875" strokeWidth="6"/>
   </g>
  </g>;
 };
-const Background=({f,scene})=><svg width="100%" height="100%" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+const PaperWorld=({scene,f})=>{
+ const p=PALETTES[scene], shift=Math.sin(f/26)*18;
+ return <svg viewBox="0 0 1920 1080" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
  <defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#171b35"/><stop offset=".55" stopColor="#75475f"/><stop offset="1" stopColor="#d58b70"/></linearGradient>
-  <linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d6bba0"/><stop offset="1" stopColor="#8c7d82"/></linearGradient><radialGradient id="lampGlow"><stop stopColor="#ffe9a5" stopOpacity=".62"/><stop offset=".35" stopColor="#ffd77c" stopOpacity=".22"/><stop offset="1" stopColor="#ffd77c" stopOpacity="0"/></radialGradient>
-  <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="sky" x2="0" y2="1"><stop stopColor={p[0]}/><stop offset=".64" stopColor={p[1]}/><stop offset="1" stopColor={p[2]}/></linearGradient>
+  <linearGradient id="ground" x2="0" y2="1"><stop stopColor="#69765f"/><stop offset="1" stopColor="#283e3c"/></linearGradient>
+  <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="glow"><stop stopColor="#ffe8a6" stopOpacity=".9"/><stop offset="1" stopColor="#ffe8a6" stopOpacity="0"/></radialGradient>
  </defs>
- <rect width="1080" height="1920" fill="url(#sky)"/>
- <circle cx="830" cy="920" r="190" fill="#ffdb70" opacity=".9"/>
- <path d="M0 1000 Q250 910 470 1020 T1080 970 V1400 H0Z" fill="#6d8b54" stroke="#3c5b3e" strokeWidth="14"/>
- <path d="M0 1130 Q240 1020 510 1150 T1080 1080 V1510 H0Z" fill="#3e6847" stroke="#254a39" strokeWidth="12"/>
- {Array.from({length:14},(_,i)=><g key={i} transform={`translate(${((i*88-25-f*2.2)%1232+1232)%1232-76} ${790+(i%4)*62})`}><path d="M0 360 L-10 0" stroke="#6b432d" strokeWidth="23"/>{Array.from({length:7},(_,j)=><Leaf key={j} x={(j%3)*32-30} y={j*22-35} s={.9} r={j*25} f={f} color={j%2?"#64804b":"#8b9b4f"}/>)}</g>)}
- <path d="M0 1270 H1080 V1375 H0Z" fill="#344b3c" stroke="#182d2b" strokeWidth="14"/>
- {Array.from({length:13},(_,i)=><path key={i} d={`M${i*92} 1270 V1375`} stroke="#182d2b" strokeWidth="18"/>)}
- <path d="M0 1375 L1080 1375 L1250 1920 L-170 1920Z" fill="url(#path)" stroke="#806f70" strokeWidth="12"/>
- <path d="M0 1680 L1080 1680" stroke="#6e6068" strokeWidth="9" opacity=".5"/><path d="M-170 1380 L120 1920 M90 1380 L380 1920 M350 1380 L640 1920 M610 1380 L900 1920 M870 1380 L1160 1920" stroke="#756a70" strokeWidth="5" opacity=".32"/>
- <g filter="url(#shadow)" transform="translate(250 820)"><circle cx="35" cy="-22" r="150" fill="url(#lampGlow)"/><path d="M0 20 L35 -70 L70 20Z" fill="#1b2030"/><path d="M18 12 L35 -42 L54 12Z" fill="#ffd66b"/><path d="M35 20 V600" stroke="#1b2030" strokeWidth="17"/><path d="M-4 610 H74" stroke="#1b2030" strokeWidth="26"/></g><g filter="url(#shadow)" transform="translate(865 900) scale(.82)"><circle cx="35" cy="-22" r="145" fill="url(#lampGlow)"/><path d="M0 20 L35 -70 L70 20Z" fill="#1b2030"/><path d="M18 12 L35 -42 L54 12Z" fill="#ffd66b"/><path d="M35 20 V600" stroke="#1b2030" strokeWidth="17"/><path d="M-4 610 H74" stroke="#1b2030" strokeWidth="26"/></g>
- <g filter="url(#shadow)" transform="translate(80 1390)"><path d="M0 0 H180 V55 H0Z M0 85 H180 V140 H0Z" fill="#a96535" stroke="#673d2b" strokeWidth="9"/></g>
- {Array.from({length:18},(_,i)=><Leaf key={i} x={(i*137-f*3.2+2240)%1120-20} y={1180+(i%5)*105} s={.35+(i%3)*.12} r={i*29} f={f} color={i%2?"#e4c451":"#7d8b48"}/>)}
- {Array.from({length:5},(_,i)=><g key={i} transform={`translate(${720+i*95-f*1.15} ${1040+(i%2)*60})`}><path d="M0 100 V-40 H62 V100Z" fill="#6d70a6" stroke="#494d80" strokeWidth="7"/><rect x="13" y="-20" width="13" height="18" fill="#ffd76c"/><rect x="38" y="25" width="13" height="18" fill="#ffd76c"/></g>)}
- {scene===0&&<g>{Array.from({length:4},(_,i)=><Bird key={i} x={720+i*80} y={360+i*45} f={f}/>)}</g>}
- {scene===1&&<g>{Array.from({length:9},(_,i)=><g key={i} transform={`translate(${260+i*66} ${600+Math.sin(f/9+i)*18}) rotate(${Math.sin(f/8+i)*18})`}><path d="M0 0 Q-22 -30 0 -52 Q22 -30 0 0Z" fill="#fff0d8" stroke="#d6b98d" strokeWidth="3"/></g>)}</g>}
- {scene===2&&<g transform="translate(540 760)" opacity={.9}><path d="M0 -115 C-115 -165 -175 -45 -95 35 C-35 100 0 135 0 135 C0 135 35 100 95 35 C175 -45 115 -165 0 -115Z" fill="#d75e72" stroke="#9c3857" strokeWidth="12"/><path d="M-70 -45 Q-30 -100 0 -60" fill="none" stroke="#ffd8ba" strokeWidth="10"/></g>}
- {scene===3&&<g>{Array.from({length:6},(_,i)=><g key={i} transform={`translate(${160+i*145} ${500+Math.sin(f/10+i)*24})`}><path d="M0 0 Q25 -30 48 0 Q24 28 0 0Z" fill="#fff0d8" stroke="#d6b98d" strokeWidth="3"/></g>)}</g>}
- {scene===5&&<g transform={`translate(690 530) scale(${.88+smooth(f%95,5,20)*.12})`} filter="url(#shadow)"><path d="M-10 -65 Q-10 -125 65 -125 H235 Q300 -125 300 -65 V45 Q300 100 245 100 H100 L40 150 L48 98 H55 Q-10 98 -10 45Z" fill="#f7e8ce" stroke="#a58a71" strokeWidth="9"/><path d="M25 28 Q70 -25 112 22 Q154 -30 220 24" fill="none" stroke="#b88f70" strokeWidth="7"/><g transform="translate(145 4)"><circle cx="0" cy="-36" r="22" fill="#e6bd9a" stroke="#9f755f" strokeWidth="5"/><path d="M-23 -42 Q-15 -72 14 -58 Q32 -47 18 -24 Q8 -43 -8 -43Z" fill="#3a2630" stroke="#251b29" strokeWidth="4"/><path d="M-34 8 Q-8 -12 18 8 L35 54 L-48 54Z" fill="#b5a4a0" stroke="#806b70" strokeWidth="5"/></g><g transform="translate(70 18)"><circle cx="0" cy="-28" r="19" fill="#f0c8a6" stroke="#9f755f" strokeWidth="5"/><path d="M-21 -35 Q-8 -62 17 -45 L21 -23 Q2 -39 -21 -35Z" fill="#30202a"/><path d="M-32 8 Q0 -12 28 10 L42 52 L-43 52Z" fill="#d8b66f" stroke="#9f755f" strokeWidth="5"/></g><path d="M34 62 Q120 78 220 60" fill="none" stroke="#c7a16f" strokeWidth="5" strokeDasharray="7 9"/></g>}
-</svg>;
-const Scene=({index,local})=>{
- const enter=smooth(local,2,16), leave=1-smooth(local,80,94);
- const cap=enter*leave;
- const zoom=interpolate(local,[0,95],[1.01,1.07],clamp);
- const textY=interpolate(local,[2,18],[28,0],clamp);
- return <AbsoluteFill style={{overflow:"hidden",background:"#1c2037"}}>
-  <div style={{position:"absolute",inset:-30,transform:`scale(${zoom})`}}><Background f={local} scene={index}/></div>
-  <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,rgba(17,27,51,.03),rgba(18,18,38,.06) 65%,rgba(18,18,38,.24))"}}/>
-  <AbsoluteFill style={{justifyContent:"flex-end",alignItems:"center",padding:"0 64px 105px",boxSizing:"border-box",opacity:cap,transform:`translateY(${textY}px)`}}>
-   <div style={{width:"100%",padding:"25px 30px",boxSizing:"border-box",background:"linear-gradient(135deg,rgba(28,24,44,.92),rgba(65,39,55,.9))",border:"2px solid rgba(246,201,90,.9)",borderRadius:18,boxShadow:"0 15px 38px rgba(20,15,30,.35)"}}>
-    <div style={{fontFamily:"Noto Serif Devanagari, serif",fontSize:43,fontWeight:700,lineHeight:1.45,textAlign:"center",color:"#ffe8b5",textShadow:"0 3px 12px #171426",letterSpacing:".2px"}}>{LINES[index]}</div>
-   </div>
-  </AbsoluteFill>
-  <div style={{position:"absolute",left:0,right:0,bottom:28,textAlign:"center",fontSize:18,letterSpacing:7,color:"#fff0c9",opacity:.8}}>ISHQ  •  ALFAAZ  •  EHSAAS</div>
-  <AbsoluteFill style={{opacity:1-cap,pointerEvents:"none",background:"linear-gradient(110deg,transparent 25%,rgba(255,230,172,.8) 48%,rgba(199,98,122,.6) 52%,transparent 75%)",transform:`translateX(${interpolate(local,[82,95],[520,-520],clamp)}px) rotate(-8deg)`}}/>
-  <div style={{position:"absolute",inset:-30,transform:`scale(${zoom})`,pointerEvents:"none"}}><svg width="100%" height="100%" viewBox="0 0 1080 1920"><Boy f={local} scene={index}/></svg></div>
- </AbsoluteFill>;
+ <rect width="1920" height="1080" fill="url(#sky)"/>
+ <circle cx={scene<2?1450:scene<8?1430:scene<12?440:1450} cy={scene===1?210:scene<8?280:scene<12?360:260} r={scene<2?130:scene<8?180:140} fill="#ffe4a2" opacity=".85"/>
+ <circle cx="1450" cy="260" r="310" fill="url(#glow)"/>
+ {Array.from({length:34},(_,i)=><path key={i} d={`M${(i*173+f*-.35)%2020} ${70+(i*67)%420} l0 -${8+(i%4)*3} m-${6+(i%3)*2} ${7+(i%4)*3} h${12+(i%3)*4}`} stroke="#fff0d1" strokeWidth="4" strokeLinecap="round" opacity={scene<8?.55:.25}/>)}
+ <path d={`M0 700 Q340 ${570+shift} 650 700 T1300 680 T1920 660 V1080 H0Z`} fill="#536e56" stroke="#344f46" strokeWidth="18"/>
+ <path d="M0 815 Q380 690 760 830 T1500 790 T1920 770 V1080 H0Z" fill="#354f48" stroke="#263e3b" strokeWidth="16"/>
+ {Array.from({length:16},(_,i)=><g key={i} transform={`translate(${((i*155-f*1.5)%2100+2100)%2100-70} ${610+(i%4)*54})`} filter="url(#shadow)"><path d="M0 240 L-7 0" stroke="#4c382f" strokeWidth="20"/>{Array.from({length:6},(_,j)=><path key={j} d={`M0 ${j*15} q-58 -60 -72 -8 q40 40 72 8 M0 ${j*15} q58 -60 72 -8 q-40 40 -72 8`} fill={j%2?"#82945d":"#a0a16a"} stroke="#526749" strokeWidth="5"/>)}</g>)}
+ <path d="M0 920 Q500 810 960 905 T1920 870 V1080 H0Z" fill="url(#ground)" stroke="#273c3b" strokeWidth="14"/>
+ <path d="M760 1080 Q900 890 960 875 Q1040 910 1190 1080Z" fill="#b59a87" stroke="#746b71" strokeWidth="12"/>
+ {scene===0&&<g filter="url(#shadow)"><path d="M1180 730 Q1350 500 1550 720" fill="none" stroke="#e5c6a5" strokeWidth="22"/><path d="M1260 700 Q1370 570 1480 700" fill="none" stroke="#d1a9a1" strokeWidth="13"/><path d="M1320 650 Q1380 590 1440 650" fill="none" stroke="#ffe8bd" strokeWidth="9"/></g>}
+ {(scene===2||scene===3)&&<g>{Array.from({length:13},(_,i)=><Rose key={i} x={180+i*130} y={790+(i%3)*30+Math.sin(f/12+i)*12} s={.45+(i%3)*.12} turn={i*9}/>)}</g>}
+ {(scene>=4&&scene<=7)&&<g>{Array.from({length:70},(_,i)=><g key={i} transform={`translate(${(i*137)%1900} ${(i*73)%520})`}><path d="M0 -11 L4 0 L16 4 L4 8 L0 20 L-4 8 L-16 4 L-4 0Z" fill="#fff0b7" opacity={.45+Math.sin(f/8+i)*.3}/></g>)}</g>}
+ {scene===8||scene===9?<g filter="url(#shadow)"><path d="M1320 720 Q1420 560 1520 720" fill="none" stroke="#efc7a0" strokeWidth="20"/><path d="M1350 710 Q1420 610 1490 710" fill="none" stroke="#ffe6b0" strokeWidth="8"/>{Array.from({length:12},(_,i)=><path key={i} d={`M${1300+i*22} 760 l${Math.sin(i)*12} -${30+i%3*12}`} stroke="#e9c47b" strokeWidth="5"/>)}</g>:null}
+ {scene===10||scene===11?<g>{Array.from({length:10},(_,i)=><g key={i} transform={`translate(${200+i*165} ${830+Math.sin(f/12+i)*10})`}><ellipse cx="0" cy="0" rx="48" ry="17" fill="#e4c89c" opacity=".4"/><path d="M-38 -8 Q0 -28 38 -8" fill="none" stroke="#f8d7a6" strokeWidth="7" strokeDasharray="7 9"/></g>)}</g>:null}
+ {scene>=12&&<g filter="url(#shadow)"><path d="M1260 720 Q1260 500 1450 520 Q1640 540 1640 720" fill="#c59a85" stroke="#694b5a" strokeWidth="20"/><path d="M1305 720 V590 Q1450 470 1595 590 V720" fill="#342d4a" stroke="#e6bd9a" strokeWidth="10"/><path d="M1370 620 Q1450 540 1530 620" fill="none" stroke="#f7d9a6" strokeWidth="10"/></g>}
+ {scene===2||scene===3?<Rose x={scene===2?1030:1150} y={620+Math.sin(f/8)*18} s={1.25} turn={-12}/>:null}
+ <g transform={`translate(${scene<2?250:scene<4?350:scene<8?280:scene<12?250:360} 540)`} opacity=".85"><path d="M0 0 Q-40 -30 -60 0 Q-30 36 0 0 Q30 -35 60 0 Q30 35 0 0Z" fill="#e5b7a5" stroke="#8e6571" strokeWidth="8"/></g>
+ <g transform="translate(0 0)"><Boy f={f} scene={scene}/></g>
+ </svg>;
 };
 export const ShayariReel=()=>{
  const f=useCurrentFrame();
- const scene=Math.min(5,Math.floor(f/95));
- const local=f-scene*95;
- return <AbsoluteFill style={{background:ink,overflow:"hidden"}}>
-  {Array.from({length:6},(_,i)=>{const rel=f-i*95;if(rel<0||rel>=95)return null;const op=interpolate(rel,[0,8,87,95],[0,1,1,0],clamp);return <AbsoluteFill key={i} style={{opacity:op}}><Scene index={i} local={rel}/></AbsoluteFill>;})}
+ const idx=Math.min(LINES.length-1,START.findIndex((s,i)=>f/30<s+DUR[i])<0?LINES.length-1:START.findIndex((s,i)=>f/30<s+DUR[i]));
+ const local=f/30-START[idx], dur=DUR[idx];
+ const fade=Math.min(ease(local,0,.45),1-ease(local,dur-.45,dur));
+ const zoom=1+interpolate(local,[0,dur],[0,.025],clamp);
+ return <AbsoluteFill style={{background:"#11182f",overflow:"hidden"}}>
+  <Audio src={staticFile("song.mp3")} volume={1}/>
+  <AbsoluteFill style={{transform:`scale(${zoom})`}}><PaperWorld scene={idx} f={f}/></AbsoluteFill>
+  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(13,18,38,.04),rgba(13,18,38,.05) 55%,rgba(13,18,38,.45))"}}/>
+  <AbsoluteFill style={{justifyContent:"flex-end",alignItems:"center",padding:"0 150px 86px",boxSizing:"border-box"}}>
+   <div style={{opacity:fade,transform:`translateY(${interpolate(local,[0,.5],[26,0],clamp)}px)`,maxWidth:1580,padding:"24px 52px 27px",borderRadius:20,background:"linear-gradient(120deg,rgba(22,25,48,.9),rgba(62,39,59,.88))",border:"3px solid rgba(242,207,153,.9)",boxShadow:"0 18px 42px rgba(8,10,26,.42)"}}>
+    <div style={{fontFamily:"Noto Serif Devanagari, serif",fontSize:48,fontWeight:700,lineHeight:1.42,textAlign:"center",color:"#fff0ce",textShadow:"0 3px 9px #211a31",letterSpacing:".2px"}}>{LINES[idx]}</div>
+   </div>
+  </AbsoluteFill>
+  <div style={{position:"absolute",top:48,left:72,color:"#f4dfb8",fontSize:20,letterSpacing:8,opacity:.8}}>अल्फ़ाज़ • एहसास • इश्क़</div>
  </AbsoluteFill>;
 };
