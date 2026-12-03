@@ -38,43 +38,95 @@ function Bird({x,y,s=1,turn=0}) {
 function Moon({x=770,y=330,r=135}) {
  return <g filter="url(#paperShadow)"><circle cx={x} cy={y} r={r+28} fill="#f5c98d" opacity=".12"/><path d={`M ${x+r*.42} ${y-r*.9} A ${r} ${r} 0 1 0 ${x+r*.42} ${y+r*.9} A ${r*.73} ${r} 0 0 1 ${x+r*.42} ${y-r*.9}`} fill="#f4d5a1" stroke="#9d7180" strokeWidth="9"/></g>;
 }
+// Characters follow the approved reference: restrained 2D silhouettes,
+ // layered cut-paper edges, long ribboned hair, hoodie/headphones/backpack.
+ // Each body part has its own eased walk/gesture cycle to avoid rigid sliding.
 function Boy({f,beat,bridge=false}) {
- const t=f/30, stride=Math.sin(t*5.4), bob=Math.abs(Math.sin(t*2.7))*8;
- const progress=interpolate(f,[0,1761],[0,1],C);
- const x=interpolate(f,[0,1761],[270,410],C)+Math.sin(t*.55)*18;
- const reach=beat>=2?Math.max(0,Math.sin(t*1.15)) : Math.sin(t*1.8)*.25;
- return <g transform={`translate(${x} ${1390+bob})`} filter="url(#paperShadow)">
-  <ellipse cx="0" cy="294" rx="132" ry="22" fill="#0b1024" opacity=".35"/>
-  <g transform={`rotate(${stride*1.8} 0 105)`}>
-   <path d={`M-52 190 L-67 278 L-20 282 L8 202 M18 198 L30 280 L75 276 L56 188`} fill="#25243d" stroke="#11172d" strokeWidth="12" strokeLinejoin="round"/>
-   <path d="M-72 274 Q-111 295 -60 310 L-8 305 L-18 280Z M25 279 L20 305 Q67 319 103 294 L72 277Z" fill="#ead9c5" stroke="#8b7480" strokeWidth="7"/>
-   <path d="M-78 27 Q-49 -10 -8 -8 L49 0 Q83 15 82 75 L64 205 Q0 230 -68 199 L-91 77Z" fill="#d9c7b7" stroke="#756579" strokeWidth="12"/>
-   <path d="M-65 44 Q-112 90 -82 171" fill="none" stroke="#c5ad9f" strokeWidth="31" strokeLinecap="round"/>
-   <path d="M67 43 Q111 92 96 152" fill="none" stroke="#d9c7b7" strokeWidth="31" strokeLinecap="round" transform={`rotate(${-42-reach*34} 67 43)`}/>
-   <path d="M-27 2 L-26 -45 L28 -45 L30 7" fill="#bd8c78" stroke="#795b62" strokeWidth="7"/>
-   <path d="M-63 -65 Q-80 -139 -2 -150 Q72 -149 66 -68 L47 -5 Q-2 28 -49 -8Z" fill="#c9957e" stroke="#765b64" strokeWidth="9"/>
-   <path d="M-67 -73 Q-95 -145 -35 -183 Q36 -211 75 -154 Q96 -112 62 -68 Q22 -117 -9 -122 Q-30 -77 -67 -73Z" fill="#201d30" stroke="#111322" strokeWidth="9"/>
-   <path d="M-42 -57 Q-29 -49 -17 -57 M15 -57 Q29 -49 42 -57" fill="none" stroke="#342638" strokeWidth="6" strokeLinecap="round"/>
-   <path d="M-5 -25 Q8 -16 20 -25" fill="none" stroke="#8d5262" strokeWidth="5" strokeLinecap="round"/>
-   <path d="M-69 -75 Q-104 -67 -96 -19 Q-90 16 -62 11Z" fill="#d8c8b5" stroke="#806b72" strokeWidth="7"/>
-   <path d="M-52 10 Q-2 -2 45 12" fill="none" stroke="#b08b85" strokeWidth="5" opacity=".7"/>
+ const t=f/30, cycle=t*5.2;
+ const stride=Math.sin(cycle), lift=Math.max(0,Math.cos(cycle))*12;
+ const bob=Math.sin(cycle*2)*4;
+ const reach=smooth(f,beat*0,beat*0+1);
+ const gesture=interpolate(f,[beat*30,(beat+.7)*30],[0,1],C);
+ const x=interpolate(f,[0,1761],[250,390],C)+Math.sin(t*.42)*12;
+ const armSwing=stride*17;
+ const headTurn=Math.sin(t*.7)*4;
+ return <g transform={`translate(${x} ${1370+bob})`} filter="url(#paperShadow)">
+  <ellipse cx="0" cy="322" rx="106" ry="17" fill="#080d20" opacity=".36"/>
+  {/* legs: hip pivots and alternating knee/foot arcs */}
+  <g transform={`rotate(${stride*19} -27 178)`}>
+   <path d="M-28 174 Q-40 224 -52 279" fill="none" stroke="#17182c" strokeWidth="43" strokeLinecap="round"/>
+   <path d="M-52 278 Q-84 298 -52 309 L4 309 Q14 300 -4 287 L-32 275Z" fill="#d8c4b2" stroke="#66596b" strokeWidth="7"/>
   </g>
+  <g transform={`rotate(${-stride*19} 28 178)`}>
+   <path d="M28 174 Q42 226 52 279" fill="none" stroke="#222039" strokeWidth="43" strokeLinecap="round"/>
+   <path d="M50 278 Q34 298 61 309 L111 309 Q124 296 96 286 L68 275Z" fill="#d8c4b2" stroke="#66596b" strokeWidth="7"/>
+  </g>
+  {/* backpack and strap */}
+  <path d="M-74 25 Q-112 40 -106 139 L-84 190 L-44 178 L-50 44Z" fill="#383149" stroke="#17172b" strokeWidth="10"/>
+  <path d="M-59 22 Q-29 8 3 20 L22 175 Q-5 191 -34 178Z" fill="none" stroke="#9b7180" strokeWidth="12"/>
+  {/* torso / hoodie */}
+  <path d="M-55 8 Q-32 -20 0 -18 Q45 -12 59 17 L73 173 Q4 208 -70 174 L-72 54Z" fill="#cbb8aa" stroke="#726477" strokeWidth="11" strokeLinejoin="round"/>
+  <path d="M-42 25 Q0 57 43 24 M0 40 L0 166" fill="none" stroke="#8b7480" strokeWidth="6" opacity=".75"/>
+  <path d="M-22 -13 Q-31 -42 -12 -53 L20 -53 Q40 -36 25 -8" fill="#a7837d" stroke="#6d596a" strokeWidth="8"/>
+  {/* left arm with relaxed pendulum swing */}
+  <g transform={`rotate(${-armSwing*.65} -54 30)`}>
+   <path d="M-54 28 Q-88 72 -78 123" fill="none" stroke="#cbb8aa" strokeWidth="28" strokeLinecap="round"/>
+   <path d="M-79 120 Q-91 142 -74 155 Q-53 153 -56 132" fill="#bd8f80" stroke="#755e6c" strokeWidth="7"/>
+  </g>
+  {/* right arm reaches toward the beloved, smoothly easing in */}
+  <g transform={`rotate(${armSwing*.25-gesture*35} 54 30)`}>
+   <path d="M54 29 Q89 72 82 119" fill="none" stroke="#cbb8aa" strokeWidth="28" strokeLinecap="round"/>
+   <path d="M82 117 Q96 128 112 119 Q125 106 113 98 Q101 98 91 105Z" fill="#bd8f80" stroke="#755e6c" strokeWidth="7"/>
+  </g>
+  {/* head, simple silhouette profile and headphones */}
+  <g transform={`rotate(${headTurn} 0 -82)`}>
+   <path d="M-47 -84 Q-59 -143 -10 -159 Q45 -171 61 -119 Q70 -70 35 -42 Q-5 -19 -37 -54Z" fill="#a97870" stroke="#6d5668" strokeWidth="9"/>
+   <path d="M-54 -112 Q-76 -164 -28 -190 Q23 -212 65 -171 Q90 -140 57 -105 Q38 -138 2 -137 Q-15 -101 -54 -112Z" fill="#1d1a2c" stroke="#111326" strokeWidth="10" strokeLinejoin="round"/>
+   <path d="M-56 -111 Q-77 -80 -53 -51 Q-42 -34 -32 -37" fill="none" stroke="#2b2034" strokeWidth="13" strokeLinecap="round"/>
+   <path d="M-52 -140 Q-69 -92 -43 -48" fill="none" stroke="#8c6a78" strokeWidth="8"/>
+   <path d="M42 -149 Q80 -146 76 -102" fill="none" stroke="#d5bca9" strokeWidth="9"/>
+   <path d="M49 -151 Q91 -145 81 -93" fill="none" stroke="#d7c4b5" strokeWidth="12"/>
+   <rect x="65" y="-124" width="23" height="43" rx="9" fill="#d9c8b8" stroke="#665a6d" strokeWidth="7"/>
+   <path d="M-9 -46 Q5 -39 18 -47" fill="none" stroke="#754e60" strokeWidth="5" strokeLinecap="round"/>
+  </g>
+  <path d="M-36 8 Q0 25 35 8" fill="none" stroke="#f0d9c2" strokeWidth="5" opacity=".65"/>
  </g>;
 }
 function Girl({f,beat}) {
- const t=f/30, sway=Math.sin(t*1.25)*5;
- const x=beat<2?750:beat<8?790:beat<12?760:790;
- return <g transform={`translate(${x} 1350)`} filter="url(#paperShadow)">
-  <ellipse cx="0" cy="320" rx="118" ry="20" fill="#0b1024" opacity=".32"/>
-  <path d="M-50 90 Q-112 146 -104 288 L-70 315 L73 315 L104 286 Q93 143 47 88Z" fill="#b96583" stroke="#713c62" strokeWidth="11"/>
-  <path d="M-38 91 Q-103 38 -84 -69 Q-69 -166 17 -166 Q111 -152 86 -44 Q76 25 48 100 Q9 65 -38 91Z" fill="#2b2039" stroke="#17162c" strokeWidth="12"/>
-  <path d="M-40 -35 Q-13 -22 6 -34 M22 -35 Q42 -22 56 -34" fill="none" stroke="#e7c0ad" strokeWidth="6" strokeLinecap="round"/>
-  <path d="M-5 8 Q9 17 22 7" fill="none" stroke="#8d4c65" strokeWidth="5" strokeLinecap="round"/>
-  <path d={`M-76 137 Q-136 186 -92 236`} fill="none" stroke="#d49a9d" strokeWidth="26" strokeLinecap="round" transform={`rotate(${sway} -76 137)`}/>
-  <path d="M73 138 Q135 174 111 227" fill="none" stroke="#d49a9d" strokeWidth="26" strokeLinecap="round"/>
-  <path d="M-81 -77 Q-117 -12 -82 75" fill="none" stroke="#6b3e61" strokeWidth="17" strokeLinecap="round"/>
-  <path d="M76 -95 Q122 -11 84 87" fill="none" stroke="#6b3e61" strokeWidth="17" strokeLinecap="round"/>
-  <path d="M-38 -151 Q-11 -185 25 -166" fill="none" stroke="#e2a1a7" strokeWidth="12" strokeLinecap="round"/>
+ const t=f/30, sway=Math.sin(t*1.35)*7, breeze=Math.sin(t*1.8);
+ const step=Math.sin(t*4.2)*5;
+ const x=beat<2?755:beat<8?790:beat<12?760:790;
+ const turn=Math.sin(t*.52)*3;
+ return <g transform={`translate(${x} ${1360+Math.abs(step)*.35})`} filter="url(#paperShadow)">
+  <ellipse cx="0" cy="325" rx="106" ry="17" fill="#080d20" opacity=".34"/>
+  {/* gently animated layered skirt */}
+  <path d={`M-48 90 Q-108 160 -122 298 Q0 334 125 298 Q103 155 48 90Z`} fill="#9d536f" stroke="#613752" strokeWidth="11"/>
+  <path d={`M-40 106 Q-15 200 -80 300 M0 115 Q18 212 0 315 M43 105 Q55 206 86 300`} fill="none" stroke="#d58b9b" strokeWidth="9" opacity=".7"/>
+  <path d="M-37 35 Q-57 65 -49 112 L50 112 Q58 58 35 34Z" fill="#c77a8b" stroke="#70435f" strokeWidth="9"/>
+  {/* left arm: small natural swing */}
+  <g transform={`rotate(${sway*.55} -42 55)`}>
+   <path d="M-43 54 Q-82 105 -63 157" fill="none" stroke="#c78e86" strokeWidth="24" strokeLinecap="round"/>
+   <path d="M-64 154 Q-79 174 -57 184 Q-38 180 -47 160" fill="#c78e86" stroke="#79556a" strokeWidth="6"/>
+  </g>
+  {/* right hand moves softly toward the boy */}
+  <g transform={`rotate(${-sway*.45-10} 42 55)`}>
+   <path d="M42 55 Q82 96 70 145" fill="none" stroke="#c78e86" strokeWidth="24" strokeLinecap="round"/>
+   <path d="M70 142 Q91 154 105 139" fill="none" stroke="#c78e86" strokeWidth="17" strokeLinecap="round"/>
+  </g>
+  {/* face is intentionally a simple warm paper silhouette */}
+  <g transform={`rotate(${turn} 0 -70)`}>
+   <path d="M-42 -91 Q-56 -144 -7 -159 Q46 -165 59 -116 Q68 -68 31 -37 Q-6 -13 -37 -54Z" fill="#d19a8b" stroke="#80596e" strokeWidth="8"/>
+   <path d="M-50 -113 Q-83 -176 -27 -205 Q36 -226 78 -173 Q106 -132 69 -62 Q57 -40 48 -22 Q65 -117 18 -143 Q-9 -105 -50 -113Z" fill="#241b32" stroke="#111324" strokeWidth="10" strokeLinejoin="round"/>
+   {/* individually layered hair ribbons / strands */}
+   <path d={`M-48 -123 Q-108 -60 -91 ${48+breeze*8} Q-85 102 -116 164`} fill="none" stroke="#30203a" strokeWidth="22" strokeLinecap="round"/>
+   <path d={`M-35 -130 Q-76 -60 -67 ${62+breeze*7} Q-61 112 -89 180`} fill="none" stroke="#59304d" strokeWidth="12" strokeLinecap="round"/>
+   <path d={`M51 -129 Q102 -53 83 ${38+sway*2} Q76 104 108 153`} fill="none" stroke="#30203a" strokeWidth="22" strokeLinecap="round"/>
+   <path d={`M58 -118 Q116 -48 96 ${53+sway*2} Q93 109 122 166`} fill="none" stroke="#6b3a5a" strokeWidth="11" strokeLinecap="round"/>
+   {/* signature red ribbon */}
+   <path d={`M35 -168 Q69 -187 91 -161 Q74 -145 51 -148 Q83 -123 112 -133 Q91 -104 56 -121 Q31 -139 35 -168Z`} fill="#b74768" stroke="#742f54" strokeWidth="7" strokeLinejoin="round"/>
+   <path d="M-18 -39 Q-4 -31 11 -39" fill="none" stroke="#965568" strokeWidth="5" strokeLinecap="round"/>
+  </g>
+  <path d={`M-34 43 Q0 55 34 43`} fill="none" stroke="#e9b2a8" strokeWidth="5" opacity=".65"/>
  </g>;
 }
 function ThoughtWorld({f,beat}) {
