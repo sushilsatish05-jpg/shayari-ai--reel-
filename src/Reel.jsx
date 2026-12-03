@@ -1,33 +1,16 @@
 import React from "react";
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame, interpolate, Easing} from "remotion";
 
-const LINES = [
-"आँखों के सामने तुम देर तक बैठे रहो",
-"मैं तुम्हें सारी रात देखूँ, सुबह होने तक",
-"बाग़ों से तुम्हारे लिए गुलाब तोड़ लाऊँ",
-"और बस यही कहता रहूँ — आप जनाब",
-"तुम तो तारों से भी ज़्यादा ख़ूबसूरत हो",
-"तुम्हारे जैसा कोई दूसरा हो ही नहीं सकता",
-"तुम तो तारों से भी ज़्यादा ख़ूबसूरत हो",
-"तुम्हारे जैसा कोई दूसरा हो ही नहीं सकता",
-"जितना प्यार करना मुझे आता था",
-"मैंने वो सब तुमसे ही कर लिया है",
-"मैं तो उन राहों को चूम लूँ",
-"जिनसे होकर तुम कभी गुज़रे थे",
-"बस दो ही बातें हैं, और कोई नहीं",
-"या तो तुम हो, या फिर कोई नहीं",
-"ओ मेरी बात भी सुन लो ना"
-];
 const TIMES=[[0,6.82],[7.46,12.68],[23.94,26.2],[26.2,28.3],[28.3,30.4],[30.4,32.5],[32.5,34.6],[34.6,36.64],[36.64,39.4],[39.4,42.1],[42.1,45.2],[45.2,48.2],[48.2,51],[51,54],[54,58.7]];
 const PALETTES=[
-["#101a35","#4b4268","#d68b83"],["#111a38","#61506f","#f1b48a"],
-["#17263b","#536b57","#d4a06e"],["#25203e","#814b63","#e9a16f"],
-["#111b3d","#514a7b","#c18bc2"],["#171b3e","#373c70","#d9b6a1"],
-["#101b3d","#5b4a87","#f2b2bd"],["#171b39","#6e4169","#f3a5a0"],
-["#172a3a","#3e725e","#e6bd7d"],["#29213c","#925d70","#f1b18c"],
-["#18283b","#526b68","#d6b18a"],["#1b2340","#665273","#e5b7a0"],
-["#251f3d","#85566a","#edaa8b"],["#28213d","#aa6c65","#f5bf8e"],
-["#171c39","#584c76","#e9b6a3"]
+["#10152f","#65518b","#e77e91"],["#111b3c","#795b91","#ffb36f"],
+["#12283b","#56845f","#ffb35f"],["#25183f","#a64f70","#ffad70"],
+["#101b48","#6654a5","#e98bd0"],["#171d49","#485ca0","#f4c2a0"],
+["#101b4b","#7652ad","#ff9fc5"],["#21163f","#9b477e","#ff9e91"],
+["#102d3a","#478b70","#ffd078"],["#2c193f","#b15c78","#ffb27f"],
+["#122b40","#56877f","#ffd092"],["#1b2148","#785b91","#ffc0a6"],
+["#2a1946","#a95e78","#ffb18b"],["#302047","#c17a68","#ffd08e"],
+["#171d42","#7561a2","#ffc0a8"]
 ];
 const clamp={extrapolateLeft:"clamp",extrapolateRight:"clamp"};
 const ease=(f,a,b)=>Easing.inOut(Easing.cubic)(interpolate(f,[a,b],[0,1],clamp));
@@ -91,16 +74,10 @@ export const ShayariReel=()=>{
  const [a,b]=TIMES[idx];
  const local=sec-a, dur=b-a;
  const fade=active?Math.min(ease(local,0,.4),1-ease(local,dur-.4,dur)):0;
- const zoom=1+interpolate(Math.max(0,Math.min(local,dur)),[0,dur],[0,.025],clamp);
+ const zoom=1+interpolate(Math.max(0,Math.min(local,dur)),[0,dur],[0,.055],clamp);\n const pan=interpolate(Math.max(0,Math.min(local,dur)),[0,dur],[-18,18],clamp);\n const sceneIn=ease(local,0,.65);
  return <AbsoluteFill style={{background:"#11182f",overflow:"hidden"}}>
   <Audio src={staticFile("song.mp3")} volume={1}/>
-  <AbsoluteFill style={{transform:`scale(${zoom})`}}><PaperWorld scene={idx} f={f}/></AbsoluteFill>
+  <AbsoluteFill style={{transform:`translateX(${pan}px) scale(${zoom})`,filter:"saturate(1.35) contrast(1.08)" ,opacity:sceneIn}}><PaperWorld scene={idx} f={f}/></AbsoluteFill>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(13,18,38,.04),rgba(13,18,38,.05) 55%,rgba(13,18,38,.45))"}}/>
-  <AbsoluteFill style={{justifyContent:"flex-end",alignItems:"center",padding:"0 150px 86px",boxSizing:"border-box"}}>
-   <div style={{opacity:fade,transform:`translateY(${interpolate(Math.max(0,Math.min(local,.5)),[0,.5],[26,0],clamp)}px)`,maxWidth:1580,padding:"24px 52px 27px",borderRadius:20,background:"linear-gradient(120deg,rgba(22,25,48,.9),rgba(62,39,59,.88))",border:"3px solid rgba(242,207,153,.9)",boxShadow:"0 18px 42px rgba(8,10,26,.42)"}}>
-    {active&&<div style={{fontFamily:"Noto Serif Devanagari, serif",fontSize:48,fontWeight:700,lineHeight:1.42,textAlign:"center",color:"#fff0ce",textShadow:"0 3px 9px #211a31",letterSpacing:".2px"}}>{LINES[idx]}</div>}
-   </div>
-  </AbsoluteFill>
-  <div style={{position:"absolute",top:48,left:72,color:"#f4dfb8",fontSize:20,letterSpacing:8,opacity:.8}}>अल्फ़ाज़ • एहसास • इश्क़</div>
  </AbsoluteFill>;
 };
