@@ -19,7 +19,7 @@ const Boy=({f,scene})=>{
  const walk=Math.sin(f/7)*18, lift=Math.max(0,Math.sin(f/7))*10;
  const arm=scene===2? -24:scene===3? 12:scene===4? -10:0;
  return <g transform="translate(540 1500) scale(1.18) translate(0 -390)">
-  <ellipse cx="8" cy="365" rx="112" ry="15" fill="#17182d" opacity=".2"/>
+  <ellipse cx="8" cy="405" rx="108" ry="17" fill="#17182d" opacity=".32"/>
   <g transform="translate(0 0)">
    <path d="M-54 65 Q-130 120 -115 260 L-76 284 L-25 155Z" fill="#272338" stroke="#101326" strokeWidth="8"/>
    <path d="M-72 98 Q-125 205 -125 270 Q-119 290 -94 281 L-42 181" fill="#383047" stroke="#18182a" strokeWidth="7"/>
@@ -58,10 +58,10 @@ const Background=({f,scene})=><svg width="100%" height="100%" viewBox="0 0 1080 
  <path d="M0 1000 Q250 910 470 1020 T1080 970 V1400 H0Z" fill="#6d8b54" stroke="#3c5b3e" strokeWidth="14"/>
  <path d="M0 1130 Q240 1020 510 1150 T1080 1080 V1510 H0Z" fill="#3e6847" stroke="#254a39" strokeWidth="12"/>
  {Array.from({length:14},(_,i)=><g key={i} transform={`translate(${((i*88-25-f*2.2)%1232+1232)%1232-76} ${790+(i%4)*62})`}><path d="M0 360 L-10 0" stroke="#6b432d" strokeWidth="23"/>{Array.from({length:7},(_,j)=><Leaf key={j} x={(j%3)*32-30} y={j*22-35} s={.9} r={j*25} f={f} color={j%2?"#64804b":"#8b9b4f"}/>)}</g>)}
- <path d="M0 1270 H1080 V1540 H0Z" fill="#344b3c" stroke="#182d2b" strokeWidth="14"/>
- {Array.from({length:13},(_,i)=><path key={i} d={`M${i*92} 1270 V1540`} stroke="#182d2b" strokeWidth="18"/>)}
- <path d="M0 1500 L1080 1500 L1250 1920 L-170 1920Z" fill="url(#path)" stroke="#806f70" strokeWidth="12"/>
- <path d="M0 1770 L1080 1770" stroke="#6e6068" strokeWidth="9" opacity=".5"/><path d={`M${(f*5)%260-260} 1505 L${(f*5)%260+30} 1920 M${(f*5)%260} 1505 L${(f*5)%260+290} 1920 M${(f*5)%260+260} 1505 L${(f*5)%260+550} 1920 M${(f*5)%260+520} 1505 L${(f*5)%260+810} 1920`} stroke="#756a70" strokeWidth="5" opacity=".32"/>
+ <path d="M0 1270 H1080 V1375 H0Z" fill="#344b3c" stroke="#182d2b" strokeWidth="14"/>
+ {Array.from({length:13},(_,i)=><path key={i} d={`M${i*92} 1270 V1375`} stroke="#182d2b" strokeWidth="18"/>)}
+ <path d="M0 1375 L1080 1375 L1250 1920 L-170 1920Z" fill="url(#path)" stroke="#806f70" strokeWidth="12"/>
+ <path d="M0 1680 L1080 1680" stroke="#6e6068" strokeWidth="9" opacity=".5"/><path d={`M${(f*5)%260-260} 1380 L${(f*5)%260+30} 1920 M${(f*5)%260} 1380 L${(f*5)%260+290} 1920 M${(f*5)%260+260} 1380 L${(f*5)%260+550} 1920 M${(f*5)%260+520} 1380 L${(f*5)%260+810} 1920`} stroke="#756a70" strokeWidth="5" opacity=".32"/>
  <g filter="url(#shadow)" transform="translate(250 820)"><path d="M0 20 L35 -70 L70 20Z" fill="#1b2030"/><path d="M18 12 L35 -42 L54 12Z" fill="#ffd66b"/><path d="M35 20 V600" stroke="#1b2030" strokeWidth="17"/><path d="M-4 610 H74" stroke="#1b2030" strokeWidth="26"/></g>
  <g filter="url(#shadow)" transform="translate(80 1390)"><path d="M0 0 H180 V55 H0Z M0 85 H180 V140 H0Z" fill="#a96535" stroke="#673d2b" strokeWidth="9"/></g>
  {Array.from({length:18},(_,i)=><Leaf key={i} x={(i*137-f*3.2+2240)%1120-20} y={1180+(i%5)*105} s={.35+(i%3)*.12} r={i*29} f={f} color={i%2?"#e4c451":"#7d8b48"}/>)}
