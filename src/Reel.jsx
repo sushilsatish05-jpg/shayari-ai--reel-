@@ -71,7 +71,6 @@ const Background=({f,scene})=><svg width="100%" height="100%" viewBox="0 0 1080 
  {scene===3&&<g>{Array.from({length:6},(_,i)=><g key={i} transform={`translate(${160+i*145} ${500+Math.sin(f/10+i)*24})`}><path d="M0 0 Q25 -30 48 0 Q24 28 0 0Z" fill="#fff0d8" stroke="#d6b98d" strokeWidth="3"/></g>)}</g>}
  {scene===5&&<g transform={`translate(690 530) scale(${.88+smooth(f%95,5,20)*.12})`} filter="url(#shadow)"><path d="M-10 -65 Q-10 -125 65 -125 H235 Q300 -125 300 -65 V45 Q300 100 245 100 H100 L40 150 L48 98 H55 Q-10 98 -10 45Z" fill="#f7e8ce" stroke="#a58a71" strokeWidth="9"/><path d="M40 15 Q80 -35 120 15 Q160 -35 200 15" fill="none" stroke="#b88f70" strokeWidth="7"/><circle cx="120" cy="-15" r="9" fill="#b88f70"/></g>}
 </svg>;
-};
 const Scene=({index,local})=>{
  const enter=smooth(local,2,16), leave=1-smooth(local,80,94);
  const cap=enter*leave;
