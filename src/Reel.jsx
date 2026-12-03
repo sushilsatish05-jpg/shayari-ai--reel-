@@ -18,15 +18,15 @@ const Bird=({x,y,f=0})=><g transform={`translate(${x+Math.sin(f/15)*9} ${y+Math.
 const Boy=({f,scene})=>{
  const walk=Math.sin(f/7)*13, bob=Math.sin(f/3.5)*4;
  const arm=scene===2? -24:scene===3? 12:scene===4? -10:0;
- return <g transform={`translate(540 ${1010+bob})`}>
-  <ellipse cx="8" cy="355" rx="135" ry="22" fill="#17182d" opacity=".2"/>
-  <g transform={`translate(0 ${bob})`}>
+ return <g transform={`translate(540 ${1110+bob})`}>
+  <ellipse cx="8" cy="365" rx="112" ry="15" fill="#17182d" opacity=".2"/>
+  <g transform="translate(0 0)">
    <path d="M-54 65 Q-130 120 -115 260 L-76 284 L-25 155Z" fill="#272338" stroke="#101326" strokeWidth="8"/>
    <path d="M-72 98 Q-125 205 -125 270 Q-119 290 -94 281 L-42 181" fill="#383047" stroke="#18182a" strokeWidth="7"/>
-   <path d={`M-28 240 L-58 ${340+walk} L-10 ${350+walk} L38 255Z`} fill="#262437" stroke="#141628" strokeWidth="8"/>
-   <path d={`M38 245 L50 ${345-walk} L100 ${348-walk} L94 245Z`} fill="#252437" stroke="#141628" strokeWidth="8"/>
-   <path d={`M-60 ${340+walk} L-80 ${370+walk} Q-42 ${392+walk} 5 ${375+walk} L0 ${350+walk}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
-   <path d={`M48 ${345-walk} L37 ${375-walk} Q85 ${397-walk} 126 ${370-walk} L102 ${350-walk}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
+   <path d={`M-28 240 L${-58+walk*.55} ${340+Math.max(0,walk*.35)} L${-10+walk*.7} ${350+Math.max(0,walk*.35)} L38 255Z`} fill="#262437" stroke="#141628" strokeWidth="8"/>
+   <path d={`M38 245 L${50-walk*.55} ${345+Math.max(0,-walk*.35)} L${100-walk*.7} ${348+Math.max(0,-walk*.35)} L94 245Z`} fill="#252437" stroke="#141628" strokeWidth="8"/>
+   <path d={`M${-60+walk*.55} ${340+Math.max(0,walk*.35)} L${-80+walk*.55} ${370+Math.max(0,walk*.35)} Q${-42+walk*.55} ${392+Math.max(0,walk*.35)} ${5+walk*.55} ${375+Math.max(0,walk*.35)} L${walk*.55} ${350+Math.max(0,walk*.35)}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
+   <path d={`M${48-walk*.55} ${345+Math.max(0,-walk*.35)} L${37-walk*.55} ${375+Math.max(0,-walk*.35)} Q${85-walk*.55} ${397+Math.max(0,-walk*.35)} ${126-walk*.55} ${370+Math.max(0,-walk*.35)} L${102-walk*.55} ${350+Math.max(0,-walk*.35)}Z`} fill="#f4e6d1" stroke="#9c8978" strokeWidth="7"/>
    <path d="M-72 54 Q-115 65 -125 120 L-96 190 Q-28 210 48 180 L72 78 Q22 30 -72 54Z" fill="#f3e5ce" stroke="#a9957d" strokeWidth="8"/>
    <path d="M-64 70 Q-42 118 -30 165 L-82 171 Q-110 120 -95 91Z" fill="#e5d3b8"/>
    <path d={`M-78 104 Q-116 ${150+arm} -93 ${198+arm} L-62 ${194+arm} L-45 145`} fill="none" stroke="#e9d8bf" strokeWidth="24" strokeLinecap="round"/>
