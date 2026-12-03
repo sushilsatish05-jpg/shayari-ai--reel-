@@ -1,4 +1,5 @@
 import React from "react";
+import "@fontsource/noto-serif-devanagari/700.css";
 import {AbsoluteFill, interpolate, useCurrentFrame, Easing} from "remotion";
 
 const LINES = [
@@ -48,7 +49,7 @@ const Boy=({f,scene})=>{
 };
 const Background=({f,scene})=><svg width="100%" height="100%" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
  <defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#397fc1"/><stop offset=".55" stopColor="#e99a83"/><stop offset="1" stopColor="#f8c36c"/></linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#171b35"/><stop offset=".55" stopColor="#75475f"/><stop offset="1" stopColor="#d58b70"/></linearGradient>
   <linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d6bba0"/><stop offset="1" stopColor="#8c7d82"/></linearGradient>
   <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".25"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  </defs>
@@ -69,7 +70,7 @@ const Background=({f,scene})=><svg width="100%" height="100%" viewBox="0 0 1080 
  {scene===1&&<g>{Array.from({length:9},(_,i)=><g key={i} transform={`translate(${260+i*66} ${600+Math.sin(f/9+i)*18}) rotate(${Math.sin(f/8+i)*18})`}><path d="M0 0 Q-22 -30 0 -52 Q22 -30 0 0Z" fill="#fff0d8" stroke="#d6b98d" strokeWidth="3"/></g>)}</g>}
  {scene===2&&<g transform="translate(540 760)" opacity={.9}><path d="M0 -115 C-115 -165 -175 -45 -95 35 C-35 100 0 135 0 135 C0 135 35 100 95 35 C175 -45 115 -165 0 -115Z" fill="#d75e72" stroke="#9c3857" strokeWidth="12"/><path d="M-70 -45 Q-30 -100 0 -60" fill="none" stroke="#ffd8ba" strokeWidth="10"/></g>}
  {scene===3&&<g>{Array.from({length:6},(_,i)=><g key={i} transform={`translate(${160+i*145} ${500+Math.sin(f/10+i)*24})`}><path d="M0 0 Q25 -30 48 0 Q24 28 0 0Z" fill="#fff0d8" stroke="#d6b98d" strokeWidth="3"/></g>)}</g>}
- {scene===5&&<g transform={`translate(690 530) scale(${.88+smooth(f%95,5,20)*.12})`} filter="url(#shadow)"><path d="M-10 -65 Q-10 -125 65 -125 H235 Q300 -125 300 -65 V45 Q300 100 245 100 H100 L40 150 L48 98 H55 Q-10 98 -10 45Z" fill="#f7e8ce" stroke="#a58a71" strokeWidth="9"/><path d="M40 15 Q80 -35 120 15 Q160 -35 200 15" fill="none" stroke="#b88f70" strokeWidth="7"/><circle cx="120" cy="-15" r="9" fill="#b88f70"/></g>}
+ {scene===5&&<g transform={`translate(690 530) scale(${.88+smooth(f%95,5,20)*.12})`} filter="url(#shadow)"><path d="M-10 -65 Q-10 -125 65 -125 H235 Q300 -125 300 -65 V45 Q300 100 245 100 H100 L40 150 L48 98 H55 Q-10 98 -10 45Z" fill="#f7e8ce" stroke="#a58a71" strokeWidth="9"/><path d="M25 28 Q70 -25 112 22 Q154 -30 220 24" fill="none" stroke="#b88f70" strokeWidth="7"/><g transform="translate(145 4)"><circle cx="0" cy="-36" r="22" fill="#e6bd9a" stroke="#9f755f" strokeWidth="5"/><path d="M-23 -42 Q-15 -72 14 -58 Q32 -47 18 -24 Q8 -43 -8 -43Z" fill="#3a2630" stroke="#251b29" strokeWidth="4"/><path d="M-34 8 Q-8 -12 18 8 L35 54 L-48 54Z" fill="#b5a4a0" stroke="#806b70" strokeWidth="5"/></g><g transform="translate(70 18)"><circle cx="0" cy="-28" r="19" fill="#f0c8a6" stroke="#9f755f" strokeWidth="5"/><path d="M-21 -35 Q-8 -62 17 -45 L21 -23 Q2 -39 -21 -35Z" fill="#30202a"/><path d="M-32 8 Q0 -12 28 10 L42 52 L-43 52Z" fill="#d8b66f" stroke="#9f755f" strokeWidth="5"/></g><path d="M34 62 Q120 78 220 60" fill="none" stroke="#c7a16f" strokeWidth="5" strokeDasharray="7 9"/></g>}
 </svg>;
 const Scene=({index,local})=>{
  const enter=smooth(local,2,16), leave=1-smooth(local,80,94);
@@ -81,7 +82,7 @@ const Scene=({index,local})=>{
   <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,rgba(17,27,51,.03),rgba(18,18,38,.06) 65%,rgba(18,18,38,.24))"}}/>
   <AbsoluteFill style={{justifyContent:"flex-end",alignItems:"center",padding:"0 64px 245px",boxSizing:"border-box",opacity:cap,transform:`translateY(${textY}px)`}}>
    <div style={{width:"100%",padding:"25px 30px",boxSizing:"border-box",background:"linear-gradient(135deg,rgba(28,24,44,.92),rgba(65,39,55,.9))",border:"2px solid rgba(246,201,90,.9)",borderRadius:18,boxShadow:"0 15px 38px rgba(20,15,30,.35)"}}>
-    <div style={{fontFamily:"Noto Sans Devanagari, Noto Sans, sans-serif",fontSize:48,fontWeight:800,lineHeight:1.45,textAlign:"center",color:"#ffe8b5",textShadow:"0 3px 12px #171426"}}>{LINES[index]}</div>
+    <div style={{fontFamily:"Noto Serif Devanagari, serif",fontSize:46,fontWeight:700,lineHeight:1.45,textAlign:"center",color:"#ffe8b5",textShadow:"0 3px 12px #171426",letterSpacing:".2px"}}>{LINES[index]}</div>
    </div>
   </AbsoluteFill>
   <div style={{position:"absolute",left:0,right:0,bottom:90,textAlign:"center",fontSize:18,letterSpacing:7,color:"#fff0c9",opacity:.8}}>ISHQ  •  ALFAAZ  •  EHSAAS</div>
